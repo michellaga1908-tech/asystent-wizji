@@ -1,0 +1,3072 @@
+<!DOCTYPE html>
+<html lang="pl" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0F261F">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>Asystent Wizji Terenowej — Audyt Szczecin</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <style>
+    :root {
+      --paper: #F2EFE9;
+      --surface: #FAF8F4;
+      --surface-alt: #EAE5DC;
+      --ink: #101D18;
+      --ink-muted: #33443E;
+      --band-dark: #0F261F;
+      --band-accent: #F4BE3E;
+      --pencil-line: #B8431B;
+      --pencil-text: #852C0C;
+      --rule: #C8C3B8;
+      --rule-strong: #7A857E;
+      --amber: #B45309;
+      --amber-bg: #FEF3C7;
+      --ok-bg: #E6EFEA;
+      --err-bg: #FDECE6;
+      --font-sans: 'IBM Plex Sans', system-ui, -apple-system, Roboto, sans-serif;
+      --font-mono: 'IBM Plex Mono', ui-monospace, Consolas, monospace;
+      --header-h: 56px;
+      --bottom-h: 64px;
+    }
+
+    html[data-theme="dark"] {
+      --paper: #0B1411;
+      --surface: #13221D;
+      --surface-alt: #1A2E27;
+      --ink: #F3F5F2;
+      --ink-muted: #C2CCC7;
+      --band-dark: #091813;
+      --band-accent: #F4BE3E;
+      --pencil-line: #F4BE3E;
+      --pencil-text: #F4BE3E;
+      --rule: #2D453D;
+      --rule-strong: #537065;
+      --amber: #F59E0B;
+      --amber-bg: #2B210B;
+      --ok-bg: #153026;
+      --err-bg: #361A14;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.4;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* TOP BAR */
+    .topbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      min-height: var(--header-h);
+      background: var(--band-dark);
+      color: #F3F5F2;
+      border-bottom: 2px solid var(--band-accent);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 6px 10px;
+    }
+
+    .topbar-left {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .topbar-title {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .topbar-status {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--band-accent);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .top-btn {
+      min-height: 48px;
+      padding: 0 10px;
+      border: 1px solid #537065;
+      background: #143229;
+      color: #F3F5F2;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+    }
+
+    .top-btn.active {
+      background: var(--band-accent);
+      color: #101D18;
+      border-color: var(--band-accent);
+    }
+
+    /* MAIN CONTENT */
+    .app-main {
+      padding-top: calc(var(--header-h) + 12px);
+      padding-bottom: calc(var(--bottom-h) + env(safe-area-inset-bottom, 0px) + 24px);
+      padding-left: 10px;
+      padding-right: 10px;
+      max-width: 680px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    /* BOTTOM BAR */
+    .bottombar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      background: var(--band-dark);
+      border-top: 2px solid var(--band-accent);
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    .nav-btn {
+      min-height: var(--bottom-h);
+      border: none;
+      border-right: 1px solid #223B32;
+      background: transparent;
+      color: #D7DFDA;
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 6px 4px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      text-align: center;
+      line-height: 1.15;
+    }
+
+    .nav-btn:last-child {
+      border-right: none;
+    }
+
+    .nav-btn.active {
+      background: var(--band-accent);
+      color: #101D18;
+    }
+
+    .nav-btn .nav-sub {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    /* COMMON COMPONENTS */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--rule-strong);
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1px solid var(--rule);
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+    }
+
+    .panel-title {
+      font-size: 15px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      margin: 0;
+    }
+
+    .btn {
+      min-height: 48px;
+      padding: 8px 12px;
+      border: 1px solid var(--rule-strong);
+      background: var(--surface-alt);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-align: center;
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      background: var(--band-dark);
+      color: #F3F5F2;
+      border-color: var(--band-dark);
+    }
+
+    .btn-accent {
+      background: var(--band-accent);
+      color: #101D18;
+      border-color: #101D18;
+    }
+
+    .btn-danger {
+      background: #B8431B;
+      color: #FFFFFF;
+      border-color: #852C0C;
+    }
+
+    .btn-block {
+      width: 100%;
+    }
+
+    .btn-sm {
+      min-height: 48px;
+      padding: 6px 10px;
+      font-size: 13px;
+    }
+
+    .field-group {
+      margin-bottom: 12px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--ink-muted);
+      margin-bottom: 4px;
+    }
+
+    .input, .select, .textarea {
+      width: 100%;
+      min-height: 48px;
+      padding: 10px 12px;
+      border: 1px solid var(--rule-strong);
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      border-radius: 0;
+    }
+
+    .input.mono-input {
+      font-family: var(--font-mono);
+      font-weight: 700;
+    }
+
+    .textarea {
+      min-height: 84px;
+      resize: vertical;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 7px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      border: 1px solid var(--rule-strong);
+      background: var(--surface-alt);
+      color: var(--ink);
+    }
+
+    .badge-warn {
+      border-color: var(--pencil-line);
+      color: var(--pencil-text);
+      background: var(--err-bg);
+    }
+
+    .badge-ok {
+      border-color: #0F261F;
+      background: var(--ok-bg);
+      color: var(--ink);
+    }
+
+    /* AUDIT CARDS */
+    .audit-card {
+      background: var(--surface);
+      border: 1px solid var(--rule-strong);
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .audit-card.is-active {
+      border: 2px solid var(--band-dark);
+    }
+
+    html[data-theme="dark"] .audit-card.is-active {
+      border-color: var(--band-accent);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: var(--surface-alt);
+      border: 1px solid var(--rule-strong);
+      margin: 8px 0;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--band-dark);
+    }
+
+    html[data-theme="dark"] .progress-fill {
+      background: var(--band-accent);
+    }
+
+    /* CHECKLIST ZONES BAR */
+    .zones-strip {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 10px;
+      scrollbar-width: thin;
+    }
+
+    .zone-chip {
+      min-height: 48px;
+      padding: 6px 10px;
+      border: 1px solid var(--rule-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+    }
+
+    .zone-chip.active {
+      background: var(--band-dark);
+      color: #F3F5F2;
+      border-color: var(--band-dark);
+    }
+
+    html[data-theme="dark"] .zone-chip.active {
+      background: var(--band-accent);
+      color: #101D18;
+      border-color: var(--band-accent);
+    }
+
+    /* STATUS BUTTONS (MIN-HEIGHT 52PX) */
+    .status-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin: 10px 0;
+    }
+
+    .status-btn {
+      min-height: 52px;
+      padding: 8px 10px;
+      border: 2px solid var(--rule-strong);
+      background: var(--surface-alt);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .status-btn.span-2 {
+      grid-column: span 2;
+    }
+
+    .status-btn.active[data-status="zgodny"] {
+      background: #0F261F;
+      border-color: #0F261F;
+      color: #FFFFFF;
+    }
+
+    .status-btn.active[data-status="czesciowy"] {
+      background: #B45309;
+      border-color: #B45309;
+      color: #FFFFFF;
+    }
+
+    .status-btn.active[data-status="niezgodny"] {
+      background: #B8431B;
+      border-color: #852C0C;
+      color: #FFFFFF;
+    }
+
+    .status-btn.active[data-status="brak_dostepu"] {
+      background: #33443E;
+      border-color: #101D18;
+      color: #FFFFFF;
+    }
+
+    .status-btn.active[data-status="nie_dotyczy"] {
+      background: #C8C3B8;
+      border-color: #7A857E;
+      color: #101D18;
+    }
+
+    /* MEASURE ROW */
+    .measure-box {
+      border: 1px solid var(--rule);
+      background: var(--paper);
+      padding: 10px;
+      margin-bottom: 8px;
+    }
+
+    .measure-input-row {
+      display: flex;
+      align-items: stretch;
+      gap: 6px;
+    }
+
+    .unit-tag {
+      min-height: 48px;
+      min-width: 48px;
+      padding: 0 10px;
+      border: 1px solid var(--rule-strong);
+      background: var(--surface-alt);
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .delta-msg {
+      margin-top: 6px;
+      padding: 6px 8px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      border-left: 3px solid var(--pencil-line);
+      background: var(--err-bg);
+      color: var(--pencil-text);
+    }
+
+    .delta-msg.is-ok {
+      border-left-color: #0F261F;
+      background: var(--ok-bg);
+      color: var(--ink);
+    }
+
+    /* PRIORITY & COST */
+    .prio-btn {
+      min-height: 48px;
+      border: 1px solid var(--rule-strong);
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .prio-btn.active[data-prio="P1"] {
+      background: #B8431B;
+      color: #FFFFFF;
+      border-color: #852C0C;
+    }
+
+    .prio-btn.active[data-prio="P2"] {
+      background: #B45309;
+      color: #FFFFFF;
+      border-color: #B45309;
+    }
+
+    .prio-btn.active[data-prio="P3"] {
+      background: #0F261F;
+      color: #FFFFFF;
+      border-color: #0F261F;
+    }
+
+    /* MEDIA THUMBS */
+    .photo-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .photo-card {
+      border: 1px solid var(--rule-strong);
+      background: var(--paper);
+      padding: 6px;
+    }
+
+    .photo-thumb {
+      width: 100%;
+      height: 120px;
+      object-fit: cover;
+      display: block;
+      border: 1px solid var(--rule);
+      cursor: pointer;
+    }
+
+    .photo-meta {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      word-break: break-all;
+      margin: 4px 0;
+      color: var(--ink-muted);
+    }
+
+    .rec-btn.is-recording {
+      background: #B8431B;
+      color: #FFFFFF;
+      border-color: #852C0C;
+    }
+
+    .rec-dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      background: #F4BE3E;
+    }
+
+    .audio-item {
+      border: 1px solid var(--rule-strong);
+      background: var(--paper);
+      padding: 8px;
+      margin-top: 8px;
+    }
+
+    .audio-item audio {
+      width: 100%;
+      margin-top: 6px;
+      height: 40px;
+    }
+
+    /* LIST ITEM */
+    .list-row {
+      width: 100%;
+      min-height: 52px;
+      padding: 10px;
+      border: 1px solid var(--rule-strong);
+      background: var(--surface);
+      color: var(--ink);
+      margin-bottom: 6px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .gate-list-red .list-row {
+      border-left: 5px solid #B8431B;
+      background: var(--err-bg);
+    }
+
+    .gate-list-amber .list-row {
+      border-left: 5px solid #B45309;
+      background: var(--amber-bg);
+    }
+
+    /* CHIPS */
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 6px 0;
+    }
+
+    .chip-btn {
+      min-height: 48px;
+      padding: 6px 10px;
+      border: 1px solid var(--rule-strong);
+      background: var(--surface-alt);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .chip-btn.active {
+      background: var(--band-dark);
+      color: #F3F5F2;
+      border-color: var(--band-dark);
+    }
+
+    /* MODAL */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(16, 29, 24, 0.82);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 540px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--surface);
+      color: var(--ink);
+      border: 2px solid var(--band-accent);
+      padding: 14px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .kpi-box {
+      border: 1px solid var(--rule-strong);
+      background: var(--surface);
+      padding: 10px;
+    }
+
+    .kpi-val {
+      font-family: var(--font-mono);
+      font-size: 22px;
+      font-weight: 800;
+    }
+
+    .kpi-lbl {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    .rule-note {
+      font-size: 13px;
+      padding: 8px 10px;
+      border: 1px solid var(--rule-strong);
+      background: var(--surface-alt);
+      margin: 8px 0;
+    }
+
+    .card-nav-footer {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 8px;
+      align-items: center;
+      margin-top: 12px;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="topbar-title" id="topAuditLabel">Asystent Wizji — Szczecin</div>
+      <div class="topbar-status" id="topSaveStatus">OFFLINE OK · GOTOWY</div>
+    </div>
+    <div class="topbar-actions">
+      <button type="button" class="top-btn" id="btnWakeLock" title="Blokuj wygaszanie ekranu">Nie gaś</button>
+      <button type="button" class="top-btn" id="btnThemeToggle" title="Przełącz tryb ciemny Piwnica">Piwnica</button>
+    </div>
+  </header>
+
+  <main class="app-main" id="appMain"></main>
+
+  <nav class="bottombar" aria-label="Nawigacja główna">
+    <button type="button" class="nav-btn active" data-tab="audits" id="navAudits">
+      <span>Obiekty</span>
+      <span class="nav-sub" id="navAuditsSub">0 wizji</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="walk" id="navWalk">
+      <span>Obchód</span>
+      <span class="nav-sub" id="navWalkSub">0/61</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="calc" id="navCalc">
+      <span>Kalkulator</span>
+      <span class="nav-sub">° / %</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="gate" id="navGate">
+      <span>Bramka</span>
+      <span class="nav-sub" id="navGateSub">Wyjście</span>
+    </button>
+  </nav>
+
+  <div id="modalRoot" class="modal-backdrop hidden" role="dialog" aria-modal="true"></div>
+  <input type="file" id="jsonImportInput" accept=".json,application/json" class="hidden">
+
+  <script src="checklist_61.js"></script>
+  <script src="zip_writer.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // STAŁE I SŁOWNIKI
+      // =========================================================================
+      const DB_NAME = 'AudytSzczecinDB';
+      const DB_VERSION = 1;
+      const STORAGE_KEYS = {
+        THEME: 'aw_theme',
+        ACTIVE_AUDIT: 'aw_active_audit'
+      };
+
+      const INSTRUMENTS_ALL = [
+        'Dalmierz laserowy',
+        'Poziomica elektroniczna',
+        'Inklinometr cyfrowy',
+        'Luksomierz',
+        'Taśma miernicza'
+      ];
+
+      const DEFAULT_INSTRUMENTS = [
+        'Dalmierz laserowy',
+        'Poziomica elektroniczna',
+        'Inklinometr cyfrowy'
+      ];
+
+      const NO_ACCESS_REASONS = [
+        'Pomieszczenie zamknięte, brak klucza',
+        'Brak dostępu ze względów bezpieczeństwa / RODO',
+        'Strefa wyłączona z użytkowania / remont',
+        'Odmowa udostępnienia przez zarządcę'
+      ];
+
+      const SHOT_TYPES = [
+        { id: 'kontekst', label: 'Kontekst' },
+        { id: 'pomiar', label: 'Pomiar (z dalmierzem)' },
+        { id: 'detal', label: 'Detal' }
+      ];
+
+      const SACRED_NUMBERS = [
+        { item: 'Szerokość drzwi w świetle (90°)', norm: '≥ 90 cm', note: 'Wysokość ≥ 200 cm' },
+        { item: 'Maksymalny próg wejściowy / wewn.', norm: '≤ 2 cm', note: 'Preferowane 0 cm; sfazowany' },
+        { item: 'Pole manewrowe wózka', norm: 'Ø 150 cm', note: '150×150 cm poza skrzydłem drzwi' },
+        { item: 'Spadek pochylni zewnętrznej', norm: '≤ 6%', note: 'Preferowane ≤ 5%; krótkie ≤ 8%' },
+        { item: 'Spocznik pochylni (co max 9 m)', norm: '≥ 150×150 cm', note: 'Spadek spocznika ≤ 2%' },
+        { item: 'Szerokość chodnika / korytarza', norm: '≥ 150 cm', note: 'Mijanka 180×180 cm' },
+        { item: 'Lada obniżona / wnęka na nogi', norm: '75–85 cm', note: 'Wnęka wys. ≥ 67 cm, gł. ≥ 45 cm' },
+        { item: 'Siedzisko WC i transfer z boku', norm: '45–48 cm', note: 'Miska ≥ 70 cm, bok ≥ 90 cm' },
+        { item: 'Poręcze schodowe / pochylni', norm: '75 i 90 cm', note: 'Przedłużenie ≥ 30 cm, Ø 3,5–4,5 cm' },
+        { item: 'Pasy kontrastowe na szybach', norm: '80–100 / 140–160 cm', note: '2 pasy szer. min. 5–10 cm' },
+        { item: 'Przyciski (domofon, winda, reset)', norm: '80–120 cm', note: 'Odstęp od narożnika ≥ 40 cm' },
+        { item: 'Kontrast wizualny i linka WC', norm: 'ΔLRV ≥ 30', note: 'Linka alarmowa WC: 10–30 cm nad podł.' }
+      ];
+
+      // =========================================================================
+      // POMOCNICZE FUNKCJE TEKSTOWE I MATEMATYCZNE
+      // =========================================================================
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function transliteratePl(text) {
+        const map = {
+          'ą': 'a', 'ć': 'c', 'ę': 'e', 'ł': 'l', 'ń': 'n', 'ó': 'o', 'ś': 's', 'ź': 'z', 'ż': 'z',
+          'Ą': 'A', 'Ć': 'C', 'Ę': 'E', 'Ł': 'L', 'Ń': 'N', 'Ó': 'O', 'Ś': 'S', 'Ź': 'Z', 'Ż': 'Z'
+        };
+        return String(text ?? '').replace(/[ąćęłńóśźżĄĆĘŁŃÓŚŹŻ]/g, (ch) => map[ch] || ch);
+      }
+
+      function makeSlug(text, fallback = 'obiekt') {
+        const clean = transliteratePl(text)
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, '_')
+          .replace(/^_+|_+$/g, '')
+          .slice(0, 48);
+        return clean || fallback;
+      }
+
+      function safePrefix(reportNumber) {
+        const clean = transliteratePl(reportNumber || 'RA001')
+          .replace(/[^a-zA-Z0-9_-]+/g, '')
+          .toUpperCase();
+        return clean || 'RA001';
+      }
+
+      function parseNum(val) {
+        if (val === '' || val === null || val === undefined) return null;
+        const normalized = String(val).trim().replace(',', '.');
+        if (!normalized) return null;
+        const n = Number(normalized);
+        return Number.isFinite(n) ? n : null;
+      }
+
+      function formatNum(n, decimals = 1) {
+        if (!Number.isFinite(n)) return '';
+        const factor = Math.pow(10, decimals);
+        const rounded = Math.round(n * factor) / factor;
+        return String(rounded);
+      }
+
+      function degToPct(deg) {
+        return Math.tan((deg * Math.PI) / 180) * 100;
+      }
+
+      function pctToDeg(pct) {
+        return (Math.atan(pct / 100) * 180) / Math.PI;
+      }
+
+      function nowLocalIsoMinutes() {
+        const d = new Date();
+        const pad = (x) => String(x).padStart(2, '0');
+        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+      }
+
+      function todayYmd() {
+        const d = new Date();
+        const pad = (x) => String(x).padStart(2, '0');
+        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+      }
+
+      function formatMMSS(sec) {
+        const s = Math.max(0, Math.floor(sec));
+        return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+      }
+
+      function formatBytesMB(bytes) {
+        return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+      }
+
+      function csvEscape(val) {
+        const s = String(val ?? '').replace(/\r?\n/g, ' ');
+        if (/[";\r\n]/.test(s)) {
+          return '"' + s.replace(/"/g, '""') + '"';
+        }
+        return s;
+      }
+
+      function legalBasisForSegment(item, legalSegment) {
+        if (legalSegment === 'B2G') {
+          return `Ustawa z 19.07.2019 r. art. 6 pkt 1 · ${item.basis}`;
+        }
+        return 'Standardy dostępności 2021–2027 (FEnIKS/PFP) · WT 2026 · PN-EN 17210';
+      }
+
+      function evaluateFieldDelta(field, rawValue) {
+        const num = parseNum(rawValue);
+        if (num === null) return null;
+
+        let ok = true;
+        const issues = [];
+        let worstRatio = 0;
+
+        if (typeof field.norm_min === 'number' && num < field.norm_min) {
+          ok = false;
+          const diff = num - field.norm_min;
+          issues.push(`Odchylenie: ${formatNum(diff, 2)} ${field.unit} vs min. ${field.norm_min} ${field.unit}`);
+          worstRatio = Math.max(worstRatio, (field.norm_min - num) / Math.max(1, field.norm_min));
+        }
+
+        if (typeof field.norm_max === 'number' && num > field.norm_max) {
+          ok = false;
+          const diff = num - field.norm_max;
+          issues.push(`Odchylenie: +${formatNum(diff, 2)} ${field.unit} vs max. ${field.norm_max} ${field.unit}`);
+          worstRatio = Math.max(worstRatio, (num - field.norm_max) / Math.max(1, field.norm_max));
+        }
+
+        let suggestedPriority = 'P3';
+        if (!ok) {
+          suggestedPriority = worstRatio >= 0.2 ? 'P1' : (worstRatio >= 0.05 ? 'P2' : 'P3');
+        }
+
+        return {
+          ok,
+          measured: num,
+          text: ok
+            ? `Zmierzono: ${formatNum(num, 2)} ${field.unit} · W normie`
+            : `Zmierzono: ${formatNum(num, 2)} ${field.unit} | ${issues.join(' · ')}`,
+          suggestedPriority
+        };
+      }
+
+      // =========================================================================
+      // INDEXEDDB LAYER (AudytSzczecinDB)
+      // =========================================================================
+      let dbPromise = null;
+
+      function openDB() {
+        if (dbPromise) return dbPromise;
+        dbPromise = new Promise((resolve, reject) => {
+          const req = indexedDB.open(DB_NAME, DB_VERSION);
+          req.onupgradeneeded = (ev) => {
+            const db = ev.target.result;
+            if (!db.objectStoreNames.contains('audits')) {
+              db.createObjectStore('audits', { keyPath: 'id' });
+            }
+            if (!db.objectStoreNames.contains('photos')) {
+              const ps = db.createObjectStore('photos', { keyPath: 'id' });
+              ps.createIndex('by_audit', 'auditId', { unique: false });
+              ps.createIndex('by_audit_item', ['auditId', 'itemId'], { unique: false });
+            }
+            if (!db.objectStoreNames.contains('audio')) {
+              const as = db.createObjectStore('audio', { keyPath: 'id' });
+              as.createIndex('by_audit', 'auditId', { unique: false });
+              as.createIndex('by_audit_item', ['auditId', 'itemId'], { unique: false });
+            }
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+        return dbPromise;
+      }
+
+      async function idbGetAll(storeName) {
+        const db = await openDB();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(storeName, 'readonly');
+          const req = tx.objectStore(storeName).getAll();
+          req.onsuccess = () => resolve(req.result || []);
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      async function idbPut(storeName, value) {
+        const db = await openDB();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(storeName, 'readwrite');
+          tx.objectStore(storeName).put(value);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      }
+
+      async function idbDelete(storeName, key) {
+        const db = await openDB();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(storeName, 'readwrite');
+          tx.objectStore(storeName).delete(key);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      }
+
+      async function idbGetByAudit(storeName, auditId) {
+        const db = await openDB();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(storeName, 'readonly');
+          const idx = tx.objectStore(storeName).index('by_audit');
+          const req = idx.getAll(auditId);
+          req.onsuccess = () => resolve(req.result || []);
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      async function idbDeleteByAudit(storeName, auditId) {
+        const rows = await idbGetByAudit(storeName, auditId);
+        if (!rows.length) return;
+        const db = await openDB();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(storeName, 'readwrite');
+          const store = tx.objectStore(storeName);
+          for (const row of rows) {
+            store.delete(row.id);
+          }
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      }
+
+      // =========================================================================
+      // STAN APLIKACJI
+      // =========================================================================
+      const state = {
+        tab: 'audits',          // audits | walk | calc | gate
+        audits: [],
+        activeAuditId: null,
+        photos: [],             // zdjęcia aktywnego audytu
+        audios: [],             // nagrania aktywnego audytu
+        auditStats: {},         // mapowanie auditId -> { bytes, photoCount, audioCount }
+        zoneFilter: 'ALL',      // ALL | Z1..Z8
+        walkMode: 'card',       // card | list
+        statusFilter: 'all',    // all | missing | issues
+        activeItemId: '01',
+        saveTimer: null,
+        wakeLock: null,
+        wakeLockWanted: false,
+        recorder: null,
+        recorderStream: null,
+        recorderChunks: [],
+        recorderTimer: null,
+        recorderSeconds: 0,
+        recorderItemId: null,
+        calcDeg: '3.4',
+        calcPct: '6',
+        calcHeightCm: '60',
+        objectUrls: new Set()
+      };
+
+      function revokeAllObjectUrls() {
+        for (const url of state.objectUrls) {
+          URL.revokeObjectURL(url);
+        }
+        state.objectUrls.clear();
+      }
+
+      function createManagedObjectUrl(blob) {
+        const url = URL.createObjectURL(blob);
+        state.objectUrls.add(url);
+        return url;
+      }
+
+      function getActiveAudit() {
+        return state.audits.find((a) => a.id === state.activeAuditId) || null;
+      }
+
+      function getEffectiveItems(audit) {
+        if (!audit) return [];
+        const base = window.CHECKLIST_61.map((def) => ({ ...def, isClone: false, customLabel: '' }));
+        const extras = Array.isArray(audit.extraItems) ? audit.extraItems : [];
+        const merged = [];
+
+        for (const def of base) {
+          merged.push(def);
+          const matchingExtras = extras.filter((x) => x.insertAfter === def.code);
+          for (const ex of matchingExtras) {
+            merged.push(ex);
+          }
+        }
+        const tailExtras = extras.filter((x) => !x.insertAfter || !base.some((b) => b.code === x.insertAfter));
+        for (const ex of tailExtras) {
+          merged.push(ex);
+        }
+
+        if (audit.auditMode === 'critical') {
+          return merged.filter((it) => it.critical_mode === true);
+        }
+        return merged;
+      }
+
+      function getVisibleWalkItems(audit) {
+        const items = getEffectiveItems(audit);
+        const responses = audit.responses || {};
+        return items.filter((item) => {
+          if (state.zoneFilter !== 'ALL' && item.zone_id !== state.zoneFilter) return false;
+          const resp = responses[item.code] || {};
+          if (state.statusFilter === 'missing') return !resp.status;
+          if (state.statusFilter === 'issues') {
+            return resp.status === 'niezgodny' || resp.status === 'czesciowy';
+          }
+          return true;
+        });
+      }
+
+      function computeProgress(audit) {
+        const items = getEffectiveItems(audit);
+        const responses = audit.responses || {};
+        let answered = 0;
+        for (const it of items) {
+          if (responses[it.code]?.status) answered++;
+        }
+        return { answered, total: items.length };
+      }
+
+      function setSaveBanner(text) {
+        const el = document.getElementById('topSaveStatus');
+        if (el) el.textContent = text;
+      }
+
+      async function saveAuditNow(audit) {
+        if (!audit) return;
+        audit.updatedAt = new Date().toISOString();
+        setSaveBanner('ZAPISYWANIE...');
+        await idbPut('audits', audit);
+        await refreshAuditStorageStats(audit.id);
+        setSaveBanner('OFFLINE OK · ZAPISANO');
+        updateNavBadges();
+      }
+
+      function scheduleAuditSave(audit) {
+        if (!audit) return;
+        setSaveBanner('ZMIANA · ZAPIS...');
+        if (state.saveTimer) clearTimeout(state.saveTimer);
+        state.saveTimer = setTimeout(() => {
+          saveAuditNow(audit).catch((err) => {
+            console.error(err);
+            setSaveBanner('BŁĄD ZAPISU IDB');
+          });
+        }, 250);
+      }
+
+      async function refreshAuditStorageStats(auditId) {
+        const audit = state.audits.find((a) => a.id === auditId);
+        const photos = auditId === state.activeAuditId ? state.photos : await idbGetByAudit('photos', auditId);
+        const audios = auditId === state.activeAuditId ? state.audios : await idbGetByAudit('audio', auditId);
+        let bytes = audit ? new Blob([JSON.stringify(audit)]).size : 0;
+        for (const p of photos) bytes += p.blob?.size || p.size || 0;
+        for (const a of audios) bytes += a.blob?.size || a.size || 0;
+        state.auditStats[auditId] = {
+          bytes,
+          photoCount: photos.length,
+          audioCount: audios.length
+        };
+      }
+
+      async function selectAudit(auditId) {
+        state.activeAuditId = auditId;
+        try { localStorage.setItem(STORAGE_KEYS.ACTIVE_AUDIT, auditId || ''); } catch (_) {}
+        if (auditId) {
+          state.photos = await idbGetByAudit('photos', auditId);
+          state.audios = await idbGetByAudit('audio', auditId);
+          state.photos.sort((a, b) => (a.createdAt || '').localeCompare(b.createdAt || ''));
+          state.audios.sort((a, b) => (a.createdAt || '').localeCompare(b.createdAt || ''));
+          await refreshAuditStorageStats(auditId);
+          const items = getEffectiveItems(getActiveAudit());
+          if (!items.some((it) => it.code === state.activeItemId)) {
+            state.activeItemId = items[0]?.code || '01';
+          }
+        } else {
+          state.photos = [];
+          state.audios = [];
+        }
+        updateNavBadges();
+      }
+
+      function updateNavBadges() {
+        const active = getActiveAudit();
+        const topLbl = document.getElementById('topAuditLabel');
+        const navAudSub = document.getElementById('navAuditsSub');
+        const navWalkSub = document.getElementById('navWalkSub');
+        const navGateSub = document.getElementById('navGateSub');
+
+        if (navAudSub) navAudSub.textContent = `${state.audits.length} wizji`;
+
+        if (active) {
+          const prog = computeProgress(active);
+          if (topLbl) topLbl.textContent = `${active.reportNumber} · ${active.objectName}`;
+          if (navWalkSub) navWalkSub.textContent = `${prog.answered}/${prog.total}`;
+          const missing = prog.total - prog.answered;
+          if (navGateSub) navGateSub.textContent = missing === 0 ? 'Gotowy' : `Braki: ${missing}`;
+        } else {
+          if (topLbl) topLbl.textContent = 'Asystent Wizji — Szczecin';
+          if (navWalkSub) navWalkSub.textContent = '0/61';
+          if (navGateSub) navGateSub.textContent = 'Wyjście';
+        }
+
+        document.querySelectorAll('.nav-btn').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.tab === state.tab);
+        });
+      }
+
+      // =========================================================================
+      // TRYB CIEMNY (PIWNICA) & WAKE LOCK
+      // =========================================================================
+      function applyTheme(theme) {
+        document.documentElement.setAttribute('data-theme', theme);
+        const btn = document.getElementById('btnThemeToggle');
+        if (btn) btn.classList.toggle('active', theme === 'dark');
+        const metaTheme = document.querySelector('meta[name="theme-color"]');
+        if (metaTheme) metaTheme.setAttribute('content', theme === 'dark' ? '#0B1411' : '#0F261F');
+        try { localStorage.setItem(STORAGE_KEYS.THEME, theme); } catch (_) {}
+      }
+
+      async function toggleWakeLock() {
+        const btn = document.getElementById('btnWakeLock');
+        if (state.wakeLockWanted) {
+          state.wakeLockWanted = false;
+          if (state.wakeLock) {
+            try { await state.wakeLock.release(); } catch (_) {}
+            state.wakeLock = null;
+          }
+          if (btn) {
+            btn.classList.remove('active');
+            btn.textContent = 'Nie gaś';
+          }
+          return;
+        }
+        state.wakeLockWanted = true;
+        if (!('wakeLock' in navigator)) {
+          if (btn) {
+            btn.classList.add('active');
+            btn.textContent = 'Nie gaś (brak API)';
+          }
+          return;
+        }
+        try {
+          state.wakeLock = await navigator.wakeLock.request('screen');
+          state.wakeLock.addEventListener('release', () => {
+            if (!state.wakeLockWanted && btn) {
+              btn.classList.remove('active');
+              btn.textContent = 'Nie gaś';
+            }
+          });
+          if (btn) {
+            btn.classList.add('active');
+            btn.textContent = 'Ekran ON';
+          }
+        } catch (_) {
+          if (btn) {
+            btn.classList.add('active');
+            btn.textContent = 'Ekran (fallback)';
+          }
+        }
+      }
+
+      document.addEventListener('visibilitychange', async () => {
+        if (document.visibilityState === 'visible' && state.wakeLockWanted && 'wakeLock' in navigator) {
+          try {
+            state.wakeLock = await navigator.wakeLock.request('screen');
+          } catch (_) {}
+        }
+      });
+
+      // =========================================================================
+      // GENERACJA NOWEJ WIZJI I METRYKA
+      // =========================================================================
+      function nextDefaultReportNumber() {
+        let maxN = 0;
+        for (const a of state.audits) {
+          const m = String(a.reportNumber || '').match(/(\d+)$/);
+          if (m) maxN = Math.max(maxN, parseInt(m[1], 10));
+        }
+        return 'RA' + String(maxN + 1).padStart(3, '0');
+      }
+
+      function createNewAuditObject(formValues) {
+        const id = 'audit_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+        return {
+          id,
+          reportNumber: safePrefix(formValues.reportNumber || nextDefaultReportNumber()),
+          objectName: (formValues.objectName || 'Nowy obiekt').trim(),
+          address: (formValues.address || '').trim(),
+          legalSegment: formValues.legalSegment === 'B2G' ? 'B2G' : 'B2B_POZ',
+          auditMode: formValues.auditMode === 'critical' ? 'critical' : 'full',
+          conditions: {
+            measuredAt: formValues.measuredAt || nowLocalIsoMinutes(),
+            weather: formValues.weather || 'Pochmurno',
+            surface: formValues.surface || 'Sucha',
+            tempC: formValues.tempC ?? '12',
+            instruments: Array.isArray(formValues.instruments) && formValues.instruments.length
+              ? formValues.instruments
+              : [...DEFAULT_INSTRUMENTS],
+            companion: (formValues.companion || '').trim()
+          },
+          extraItems: [],
+          responses: {},
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString()
+        };
+      }
+
+      function openAuditModal(existingAudit = null) {
+        const isEdit = Boolean(existingAudit);
+        const cond = existingAudit?.conditions || {};
+        const selectedInstr = new Set(cond.instruments || DEFAULT_INSTRUMENTS);
+        const defReport = existingAudit ? existingAudit.reportNumber : nextDefaultReportNumber();
+
+        const modal = document.getElementById('modalRoot');
+        modal.innerHTML = `
+          <div class="modal-box">
+            <div class="panel-header">
+              <h2 class="panel-title">${isEdit ? 'Edycja metryki wizji' : 'Nowa wizja terenowa'}</h2>
+              <button type="button" class="btn btn-sm" id="modalCloseBtn">Zamknij</button>
+            </div>
+            <form id="auditForm">
+              <div class="grid-2">
+                <div class="field-group">
+                  <label class="field-label" for="fReportNumber">Nr raportu (prefiks zdjęć)</label>
+                  <input class="input mono-input" id="fReportNumber" name="reportNumber" required value="${escapeHtml(defReport)}">
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="fMeasuredAt">Data i godzina</label>
+                  <input class="input mono-input" type="datetime-local" id="fMeasuredAt" name="measuredAt" value="${escapeHtml(cond.measuredAt || nowLocalIsoMinutes())}">
+                </div>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="fObjectName">Pełna nazwa obiektu</label>
+                <input class="input" id="fObjectName" name="objectName" required placeholder="np. Przychodnia Rodzinna Śródmieście" value="${escapeHtml(existingAudit?.objectName || '')}">
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="fAddress">Adres (ulica, miejscowość)</label>
+                <input class="input" id="fAddress" name="address" placeholder="np. al. Wojska Polskiego 42, Szczecin" value="${escapeHtml(existingAudit?.address || '')}">
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="fLegalSegment">Segment prawny</label>
+                <select class="select" id="fLegalSegment" name="legalSegment">
+                  <option value="B2G" ${existingAudit?.legalSegment === 'B2G' ? 'selected' : ''}>B2G — Podmiot publiczny (Ustawa 2019 + WT 2026 + Standardy 2021–2027)</option>
+                  <option value="B2B_POZ" ${(!existingAudit || existingAudit.legalSegment === 'B2B_POZ') ? 'selected' : ''}>POZ / B2B — Podmiot prywatny (Standardy 2021–2027 FEnIKS/PFP + WT 2026 + PN-EN 17210)</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="fAuditMode">Zakres / Tryb audytu</label>
+                <select class="select" id="fAuditMode" name="auditMode">
+                  <option value="full" ${(!existingAudit || existingAudit.auditMode === 'full') ? 'selected' : ''}>Pełny audyt (61 punktów)</option>
+                  <option value="critical" ${existingAudit?.auditMode === 'critical' ? 'selected' : ''}>Przegląd krytycznych barier 1 200 zł (22 kluczowe punkty)</option>
+                </select>
+              </div>
+              <div class="grid-3">
+                <div class="field-group">
+                  <label class="field-label" for="fWeather">Pogoda</label>
+                  <select class="select" id="fWeather" name="weather">
+                    ${['Słonecznie', 'Pochmurno', 'Opady'].map((w) => `<option value="${w}" ${(cond.weather || 'Pochmurno') === w ? 'selected' : ''}>${w}</option>`).join('')}
+                  </select>
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="fSurface">Nawierzchnia</label>
+                  <select class="select" id="fSurface" name="surface">
+                    ${['Sucha', 'Mokra', 'Śnieg-lód'].map((s) => `<option value="${s}" ${(cond.surface || 'Sucha') === s ? 'selected' : ''}>${s}</option>`).join('')}
+                  </select>
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="fTempC">Temp. °C</label>
+                  <input class="input mono-input" inputmode="decimal" id="fTempC" name="tempC" value="${escapeHtml(cond.tempC ?? '12')}">
+                </div>
+              </div>
+              <div class="field-group">
+                <span class="field-label">Użyte przyrządy pomiarowe</span>
+                <div class="chip-row" id="instrGroup">
+                  ${INSTRUMENTS_ALL.map((ins) => `
+                    <label class="chip-btn ${selectedInstr.has(ins) ? 'active' : ''}" style="display:inline-flex;align-items:center;gap:6px;">
+                      <input type="checkbox" name="instruments" value="${escapeHtml(ins)}" ${selectedInstr.has(ins) ? 'checked' : ''}>
+                      <span>${escapeHtml(ins)}</span>
+                    </label>
+                  `).join('')}
+                </div>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="fCompanion">Osoba towarzysząca z obiektu (imię / stanowisko)</label>
+                <input class="input" id="fCompanion" name="companion" placeholder="np. Anna Kowalska — Kierownik administracyjny" value="${escapeHtml(cond.companion || '')}">
+              </div>
+              <div class="grid-2">
+                <button type="button" class="btn" id="modalCancelBtn">Anuluj</button>
+                <button type="submit" class="btn btn-primary">${isEdit ? 'Zapisz metrykę' : 'Utwórz i rozpocznij'}</button>
+              </div>
+            </form>
+          </div>
+        `;
+        modal.classList.remove('hidden');
+
+        modal.querySelectorAll('#instrGroup input[type="checkbox"]').forEach((chk) => {
+          chk.addEventListener('change', () => {
+            chk.closest('label').classList.toggle('active', chk.checked);
+          });
+        });
+
+        const closeModal = () => modal.classList.add('hidden');
+        document.getElementById('modalCloseBtn').onclick = closeModal;
+        document.getElementById('modalCancelBtn').onclick = closeModal;
+
+        document.getElementById('auditForm').onsubmit = async (ev) => {
+          ev.preventDefault();
+          const fd = new FormData(ev.target);
+          const instruments = fd.getAll('instruments');
+          const values = {
+            reportNumber: safePrefix(fd.get('reportNumber')),
+            objectName: fd.get('objectName'),
+            address: fd.get('address'),
+            legalSegment: fd.get('legalSegment'),
+            auditMode: fd.get('auditMode'),
+            measuredAt: fd.get('measuredAt'),
+            weather: fd.get('weather'),
+            surface: fd.get('surface'),
+            tempC: fd.get('tempC'),
+            instruments,
+            companion: fd.get('companion')
+          };
+
+          if (existingAudit) {
+            existingAudit.reportNumber = values.reportNumber;
+            existingAudit.objectName = String(values.objectName || '').trim();
+            existingAudit.address = String(values.address || '').trim();
+            existingAudit.legalSegment = values.legalSegment;
+            existingAudit.auditMode = values.auditMode;
+            existingAudit.conditions = {
+              measuredAt: values.measuredAt,
+              weather: values.weather,
+              surface: values.surface,
+              tempC: values.tempC,
+              instruments: values.instruments.length ? values.instruments : [...DEFAULT_INSTRUMENTS],
+              companion: String(values.companion || '').trim()
+            };
+            await saveAuditNow(existingAudit);
+            closeModal();
+            render();
+          } else {
+            const newAudit = createNewAuditObject(values);
+            state.audits.unshift(newAudit);
+            await saveAuditNow(newAudit);
+            await selectAudit(newAudit.id);
+            state.tab = 'walk';
+            state.zoneFilter = 'ALL';
+            state.statusFilter = 'all';
+            closeModal();
+            render();
+          }
+        };
+      }
+
+      function openDeleteConfirmModal(audit) {
+        const modal = document.getElementById('modalRoot');
+        let step = 1;
+        function drawConfirm() {
+          modal.innerHTML = `
+            <div class="modal-box">
+              <div class="panel-header">
+                <h2 class="panel-title">Usuwanie wizji (${step}/2)</h2>
+                <button type="button" class="btn btn-sm" id="delCancel">Anuluj</button>
+              </div>
+              <p><strong>${escapeHtml(audit.reportNumber)} — ${escapeHtml(audit.objectName)}</strong></p>
+              <p>${step === 1
+                ? 'Czy na pewno chcesz usunąć ten audyt wraz ze wszystkimi pomiarami, zdjęciami i nagraniami?'
+                : 'POTWIERDZENIE OSTATECZNE: Operacja usunie nieodwracalnie wszystkie dane z IndexedDB na tym urządzeniu.'}</p>
+              <div class="grid-2">
+                <button type="button" class="btn" id="delBack">Wróć</button>
+                <button type="button" class="btn btn-danger" id="delConfirm">${step === 1 ? 'Dalej — usuń' : 'Usuń trwale'}</button>
+              </div>
+            </div>
+          `;
+          document.getElementById('delCancel').onclick = () => modal.classList.add('hidden');
+          document.getElementById('delBack').onclick = () => modal.classList.add('hidden');
+          document.getElementById('delConfirm').onclick = async () => {
+            if (step === 1) {
+              step = 2;
+              drawConfirm();
+              return;
+            }
+            await idbDeleteByAudit('photos', audit.id);
+            await idbDeleteByAudit('audio', audit.id);
+            await idbDelete('audits', audit.id);
+            state.audits = state.audits.filter((a) => a.id !== audit.id);
+            delete state.auditStats[audit.id];
+            if (state.activeAuditId === audit.id) {
+              await selectAudit(state.audits[0]?.id || null);
+            }
+            modal.classList.add('hidden');
+            render();
+          };
+        }
+        modal.classList.remove('hidden');
+        drawConfirm();
+      }
+
+      // =========================================================================
+      // PRZETWARZANIE ZDJĘĆ (CANVAS MAX 1600 PX, JPEG 0.82, BEZ EXIF) & AUDIO
+      // =========================================================================
+      async function compressImageToJpegBlob(file) {
+        const bitmapUrl = URL.createObjectURL(file);
+        try {
+          const img = await new Promise((resolve, reject) => {
+            const el = new Image();
+            el.onload = () => resolve(el);
+            el.onerror = () => reject(new Error('Nie udało się wczytać obrazu'));
+            el.src = bitmapUrl;
+          });
+
+          const maxDim = 1600;
+          let w = img.naturalWidth || img.width;
+          let h = img.naturalHeight || img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w >= h) {
+              h = Math.max(1, Math.round((h * maxDim) / w));
+              w = maxDim;
+            } else {
+              w = Math.max(1, Math.round((w * maxDim) / h));
+              h = maxDim;
+            }
+          }
+
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(0, 0, w, h);
+          ctx.drawImage(img, 0, 0, w, h);
+
+          const blob = await new Promise((resolve, reject) => {
+            canvas.toBlob(
+              (b) => (b ? resolve(b) : reject(new Error('Canvas toBlob zwrócił null'))),
+              'image/jpeg',
+              0.82
+            );
+          });
+
+          return { blob, width: w, height: h };
+        } finally {
+          URL.revokeObjectURL(bitmapUrl);
+        }
+      }
+
+      function nextPhotoFilename(audit, item) {
+        const prefix = safePrefix(audit.reportNumber);
+        const existingForItem = state.photos.filter((p) => p.itemId === item.code);
+        const idx = existingForItem.length;
+        const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+        const suffix = idx < letters.length ? letters[idx] : `_${idx + 1}`;
+        return `${prefix}_${item.code}${suffix}_${item.slug}.jpg`;
+      }
+
+      async function handlePhotoFiles(files, item) {
+        const audit = getActiveAudit();
+        if (!audit || !files?.length) return;
+        setSaveBanner('PRZETWARZANIE ZDJĘĆ...');
+        for (const file of files) {
+          try {
+            const { blob, width, height } = await compressImageToJpegBlob(file);
+            const filename = nextPhotoFilename(audit, item);
+            const record = {
+              id: 'ph_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+              auditId: audit.id,
+              itemId: item.code,
+              filename,
+              shotType: 'kontekst',
+              caption: '',
+              width,
+              height,
+              size: blob.size,
+              createdAt: new Date().toISOString(),
+              blob
+            };
+            await idbPut('photos', record);
+            state.photos.push(record);
+          } catch (err) {
+            console.error('Photo processing error:', err);
+            alert('Nie udało się przetworzyć pliku graficznego: ' + (err?.message || 'błąd'));
+          }
+        }
+        await saveAuditNow(audit);
+        render();
+      }
+
+      async function startOrStopRecording(item) {
+        const audit = getActiveAudit();
+        if (!audit) return;
+
+        if (state.recorder && state.recorder.state === 'recording') {
+          try {
+            state.recorder.stop();
+          } catch (_) {}
+          return;
+        }
+
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined') {
+          showAudioError('Przeglądarka nie obsługuje nagrywania MediaRecorder (wymagany HTTPS na Androidzie lub dyktowanie Gboard w polu notatki).');
+          return;
+        }
+
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          const candidates = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4'];
+          let mimeType = '';
+          for (const c of candidates) {
+            if (typeof MediaRecorder.isTypeSupported === 'function' && MediaRecorder.isTypeSupported(c)) {
+              mimeType = c;
+              break;
+            }
+          }
+
+          const recorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
+          state.recorder = recorder;
+          state.recorderStream = stream;
+          state.recorderChunks = [];
+          state.recorderSeconds = 0;
+          state.recorderItemId = item.code;
+
+          recorder.ondataavailable = (ev) => {
+            if (ev.data && ev.data.size > 0) {
+              state.recorderChunks.push(ev.data);
+            }
+          };
+
+          recorder.onstop = async () => {
+            clearInterval(state.recorderTimer);
+            state.recorderTimer = null;
+            const durationSec = state.recorderSeconds;
+            const actualMime = recorder.mimeType || mimeType || 'audio/webm';
+            const ext = actualMime.includes('mp4') || actualMime.includes('m4a') ? 'm4a' : 'webm';
+            const blob = new Blob(state.recorderChunks, { type: actualMime });
+
+            if (state.recorderStream) {
+              state.recorderStream.getTracks().forEach((t) => t.stop());
+            }
+            state.recorder = null;
+            state.recorderStream = null;
+            state.recorderChunks = [];
+            state.recorderItemId = null;
+
+            if (blob.size > 0) {
+              const existing = state.audios.filter((a) => a.itemId === item.code);
+              const n = existing.length + 1;
+              const filename = `${safePrefix(audit.reportNumber)}_${item.code}_notatka_${n}.${ext}`;
+              const record = {
+                id: 'au_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+                auditId: audit.id,
+                itemId: item.code,
+                filename,
+                durationSec,
+                mimeType: actualMime,
+                size: blob.size,
+                createdAt: new Date().toISOString(),
+                blob
+              };
+              await idbPut('audio', record);
+              state.audios.push(record);
+              await saveAuditNow(audit);
+            }
+            render();
+          };
+
+          recorder.start();
+          state.recorderTimer = setInterval(() => {
+            state.recorderSeconds += 1;
+            const lbl = document.getElementById('recTimerLabel');
+            if (lbl) lbl.textContent = `Nagrywanie ${formatMMSS(state.recorderSeconds)} — Stop`;
+          }, 1000);
+          render();
+        } catch (err) {
+          showAudioError('Brak dostępu do mikrofonu (' + (err?.name || 'PermissionDenied') + '). Możesz użyć mikrofonu dyktowania na klawiaturze Gboard w polu notatki poniżej.');
+        }
+      }
+
+      function showAudioError(msg) {
+        const box = document.getElementById('audioErrorBox');
+        if (box) {
+          box.textContent = msg;
+          box.classList.remove('hidden');
+        } else {
+          alert(msg);
+        }
+      }
+
+      // =========================================================================
+      // KLONOWANIE I DODAWANIE PUNKTÓW W STREFIE
+      // =========================================================================
+      function openCloneOrAddModal(baseItem = null) {
+        const audit = getActiveAudit();
+        if (!audit) return;
+        const extras = audit.extraItems || [];
+
+        let defaultCode = '';
+        let defaultTitle = '';
+        let defaultZone = baseItem ? baseItem.zone_id : (state.zoneFilter !== 'ALL' ? state.zoneFilter : 'Z1');
+
+        if (baseItem) {
+          const rootCode = baseItem.code.split('_')[0];
+          let suffixN = 2;
+          while (
+            extras.some((x) => x.code === `${rootCode}_${suffixN}`) ||
+            window.CHECKLIST_61.some((x) => x.code === `${rootCode}_${suffixN}`)
+          ) {
+            suffixN++;
+          }
+          defaultCode = `${rootCode}_${suffixN}`;
+          defaultTitle = `${baseItem.title} — lokalizacja ${suffixN}`;
+        } else {
+          let maxCustom = 61;
+          for (const ex of extras) {
+            const n = parseInt(ex.code, 10);
+            if (Number.isFinite(n) && n > maxCustom) maxCustom = n;
+          }
+          defaultCode = String(maxCustom + 1);
+          defaultTitle = 'Dodatkowy punkt terenowy';
+        }
+
+        const modal = document.getElementById('modalRoot');
+        modal.innerHTML = `
+          <div class="modal-box">
+            <div class="panel-header">
+              <h2 class="panel-title">${baseItem ? 'Sklonuj punkt kontrolny' : 'Dodaj punkt w strefie'}</h2>
+              <button type="button" class="btn btn-sm" id="cloneClose">Zamknij</button>
+            </div>
+            <form id="cloneForm">
+              <div class="grid-2">
+                <div class="field-group">
+                  <label class="field-label" for="cCode">Kod punktu</label>
+                  <input class="input mono-input" id="cCode" name="code" required value="${escapeHtml(defaultCode)}">
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="cZone">Strefa</label>
+                  <select class="select" id="cZone" name="zone_id">
+                    ${window.CHECKLIST_ZONES.map((z) => `<option value="${z.id}" ${z.id === defaultZone ? 'selected' : ''}>${z.id}: ${escapeHtml(z.name)}</option>`).join('')}
+                  </select>
+                </div>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="cTitle">Nazwa / lokalizacja punktu (np. Toaleta OzN — I piętro)</label>
+                <input class="input" id="cTitle" name="title" required value="${escapeHtml(defaultTitle)}">
+              </div>
+              <div class="grid-2">
+                <button type="button" class="btn" id="cloneCancel">Anuluj</button>
+                <button type="submit" class="btn btn-primary">Dodaj do obchodu</button>
+              </div>
+            </form>
+          </div>
+        `;
+        modal.classList.remove('hidden');
+
+        const close = () => modal.classList.add('hidden');
+        document.getElementById('cloneClose').onclick = close;
+        document.getElementById('cloneCancel').onclick = close;
+
+        document.getElementById('cloneForm').onsubmit = async (ev) => {
+          ev.preventDefault();
+          const fd = new FormData(ev.target);
+          const code = String(fd.get('code') || '').trim().replace(/[^a-zA-Z0-9_-]/g, '_');
+          const zoneId = String(fd.get('zone_id') || defaultZone);
+          const title = String(fd.get('title') || '').trim();
+          const zoneObj = window.CHECKLIST_ZONES.find((z) => z.id === zoneId) || window.CHECKLIST_ZONES[0];
+
+          const allExisting = getEffectiveItems(audit);
+          if (!code || allExisting.some((it) => it.code === code)) {
+            alert('Kod punktu jest pusty lub już istnieje. Wybierz inny kod.');
+            return;
+          }
+
+          const newItem = baseItem
+            ? {
+                ...JSON.parse(JSON.stringify(baseItem)),
+                code,
+                zone_id: zoneId,
+                zone_name: zoneObj.name,
+                slug: makeSlug(baseItem.slug + '_' + code, 'punkt_' + code),
+                title,
+                isClone: true,
+                insertAfter: baseItem.code.split('_')[0]
+              }
+            : {
+                code,
+                zone_id: zoneId,
+                zone_name: zoneObj.name,
+                slug: makeSlug(title, 'punkt_' + code),
+                title,
+                critical_mode: true,
+                requirement: 'Weryfikacja indywidualna w terenie zgodnie z WT 2026 i PN-EN 17210',
+                basis: 'Standardy 2021–2027 · WT 2026 · PN-EN 17210',
+                tool: 'dalmierz',
+                measure_fields: [
+                  { key: 'custom_cm', label: 'Zmierzony wymiar główny', unit: 'cm' }
+                ],
+                default_cost_range: 'Do wyceny indywidualnej',
+                isClone: true,
+                insertAfter: null
+              };
+
+          if (!Array.isArray(audit.extraItems)) audit.extraItems = [];
+          audit.extraItems.push(newItem);
+          state.activeItemId = newItem.code;
+          state.walkMode = 'card';
+          await saveAuditNow(audit);
+          close();
+          render();
+        };
+      }
+
+      // =========================================================================
+      // EKSPORT PACZKI .ZIP + JSON BACKUP + IMPORT
+      // =========================================================================
+      function buildExportArtifacts(audit, photos, audios) {
+        const items = getEffectiveItems(audit);
+        const responses = audit.responses || {};
+        const prefix = safePrefix(audit.reportNumber);
+        const photosByItem = {};
+        const audioByItem = {};
+
+        for (const p of photos) {
+          if (!photosByItem[p.itemId]) photosByItem[p.itemId] = [];
+          photosByItem[p.itemId].push(p);
+        }
+        for (const a of audios) {
+          if (!audioByItem[a.itemId]) audioByItem[a.itemId] = [];
+          audioByItem[a.itemId].push(a);
+        }
+
+        const exportedItems = items.map((it) => {
+          const resp = responses[it.code] || {};
+          const itemPhotos = (photosByItem[it.code] || []).map((p) => ({
+            filename: p.filename,
+            path: `photos/${p.filename}`,
+            shotType: p.shotType || 'kontekst',
+            caption: p.caption || '',
+            width: p.width,
+            height: p.height,
+            sizeBytes: p.blob?.size || p.size || 0,
+            createdAt: p.createdAt
+          }));
+          const itemAudio = (audioByItem[it.code] || []).map((a) => ({
+            filename: a.filename,
+            path: `audio/${a.filename}`,
+            durationSec: a.durationSec || 0,
+            mimeType: a.mimeType || 'audio/webm',
+            sizeBytes: a.blob?.size || a.size || 0,
+            createdAt: a.createdAt
+          }));
+          return {
+            code: it.code,
+            zone_id: it.zone_id,
+            zone_name: it.zone_name,
+            slug: it.slug,
+            title: it.title,
+            critical_mode: Boolean(it.critical_mode),
+            requirement: it.requirement,
+            basis: legalBasisForSegment(it, audit.legalSegment),
+            tool: it.tool,
+            status: resp.status || null,
+            measurements: resp.measurements || {},
+            priority: resp.priority || null,
+            costType: resp.costType || null,
+            costEstimate: resp.costEstimate || '',
+            note: resp.note || '',
+            photos: itemPhotos,
+            audio: itemAudio
+          };
+        });
+
+        const auditData = {
+          schemaVersion: '1.0',
+          exportedAt: new Date().toISOString(),
+          auditMeta: {
+            id: audit.id,
+            reportNumber: prefix,
+            objectName: audit.objectName,
+            address: audit.address,
+            legalSegment: audit.legalSegment,
+            auditMode: audit.auditMode,
+            conditions: audit.conditions,
+            createdAt: audit.createdAt,
+            updatedAt: audit.updatedAt
+          },
+          items: exportedItems
+        };
+
+        // CSV UTF-8-SIG (BOM) z separatorem ;
+        const csvHeader = [
+          'Kod', 'Strefa', 'Punkt_kontrolny', 'Krytyczny', 'Status', 'Priorytet',
+          'Pomiary', 'Typ_nakladu', 'Szacowany_koszt', 'Notatka', 'Zdjecia', 'Nagrania_audio'
+        ];
+        const csvLines = [csvHeader.map(csvEscape).join(';')];
+        for (const it of exportedItems) {
+          const def = items.find((d) => d.code === it.code);
+          const measText = (def?.measure_fields || [])
+            .map((f) => {
+              const v = it.measurements[f.key];
+              return v !== undefined && v !== '' ? `${f.label}: ${v} ${f.unit}` : null;
+            })
+            .filter(Boolean)
+            .join(' | ');
+          csvLines.push([
+            it.code,
+            `${it.zone_id} ${it.zone_name}`,
+            it.title,
+            it.critical_mode ? 'TAK' : 'NIE',
+            it.status || 'POMINIETY',
+            it.priority || '',
+            measText,
+            it.costType || '',
+            it.costEstimate || '',
+            it.note || '',
+            it.photos.map((p) => p.path).join(', '),
+            it.audio.map((a) => a.path).join(', ')
+          ].map(csvEscape).join(';'));
+        }
+        const csvContent = '\uFEFF' + csvLines.join('\r\n');
+
+        // podsumowanie_terenowe.txt
+        const txtLines = [
+          '====================================================================',
+          `PODSUMOWANIE WIZJI TERENOWEJ: ${prefix} — ${audit.objectName}`,
+          '====================================================================',
+          `Adres: ${audit.address || 'brak'}`,
+          `Segment prawny: ${audit.legalSegment === 'B2G' ? 'B2G — Podmiot publiczny (Ustawa 2019)' : 'POZ / B2B — Podmiot prywatny (Standardy 2021–2027)'}`,
+          `Tryb audytu: ${audit.auditMode === 'critical' ? 'Przegląd krytycznych barier 1 200 zł (22 pkt)' : 'Pełny audyt (61 pkt)'}`,
+          `Data pomiaru: ${audit.conditions?.measuredAt || ''}`,
+          `Warunki: ${audit.conditions?.weather || ''}, nawierzchnia ${audit.conditions?.surface || ''}, ${audit.conditions?.tempC || ''} °C`,
+          `Przyrządy: ${(audit.conditions?.instruments || []).join(', ')}`,
+          `Osoba towarzysząca: ${audit.conditions?.companion || 'brak'}`,
+          '',
+          '--- BARIERY WG PRIORYTETÓW (P1 / P2 / P3) ---'
+        ];
+
+        for (const prio of ['P1', 'P2', 'P3']) {
+          const matched = exportedItems.filter(
+            (x) => (x.status === 'niezgodny' || x.status === 'czesciowy') && (x.priority || 'P2') === prio
+          );
+          txtLines.push(`\n[${prio}] (${matched.length} pkt):`);
+          if (!matched.length) {
+            txtLines.push('  (brak)');
+          } else {
+            for (const x of matched) {
+              txtLines.push(`  - [${x.code}] ${x.title} | Status: ${x.status.toUpperCase()} | Koszt: ${x.costEstimate || '-'} | Notatka: ${x.note || '-'}`);
+            }
+          }
+        }
+
+        const noAccess = exportedItems.filter((x) => x.status === 'brak_dostepu');
+        txtLines.push(`\n[BRAK DOSTĘPU — KLAUZULA OCHRONNA] (${noAccess.length} pkt):`);
+        for (const x of noAccess) {
+          txtLines.push(`  - [${x.code}] ${x.title} | Przyczyna: ${x.note || 'BRAK PRZYCZYNY!'}`);
+        }
+
+        return {
+          auditData,
+          csvContent,
+          txtContent: txtLines.join('\r\n')
+        };
+      }
+
+      function triggerDownloadBlob(blob, filename) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 10000);
+      }
+
+      async function exportAuditZip(auditId) {
+        const audit = state.audits.find((a) => a.id === auditId);
+        if (!audit) return;
+        const photos = auditId === state.activeAuditId ? state.photos : await idbGetByAudit('photos', auditId);
+        const audios = auditId === state.activeAuditId ? state.audios : await idbGetByAudit('audio', auditId);
+
+        const progressEl = document.getElementById('zipExportProgress');
+        if (progressEl) {
+          progressEl.classList.remove('hidden');
+          progressEl.textContent = 'Przygotowanie paczki ZIP...';
+        }
+
+        const { auditData, csvContent, txtContent } = buildExportArtifacts(audit, photos, audios);
+        const zip = new window.ZipWriter();
+        const now = new Date();
+
+        zip.addText('audit_data.json', JSON.stringify(auditData, null, 2), now);
+        zip.addText('pomiary_tabela.csv', csvContent, now);
+        zip.addText('podsumowanie_terenowe.txt', txtContent, now);
+
+        for (const p of photos) {
+          if (p.blob) zip.addBlob(`photos/${p.filename}`, p.blob, new Date(p.createdAt || Date.now()));
+        }
+        for (const a of audios) {
+          if (a.blob) zip.addBlob(`audio/${a.filename}`, a.blob, new Date(a.createdAt || Date.now()));
+        }
+
+        const zipBlob = await zip.build((done, total, path) => {
+          if (progressEl) {
+            const pct = Math.round((done / Math.max(1, total)) * 100);
+            progressEl.textContent = `Pakowanie ZIP: ${pct}% (${done}/${total}) — ${path}`;
+          }
+        });
+
+        const zipName = `${safePrefix(audit.reportNumber)}_${makeSlug(audit.objectName, 'obiekt')}_${todayYmd()}.zip`;
+        triggerDownloadBlob(zipBlob, zipName);
+        if (progressEl) {
+          progressEl.textContent = `Gotowe! Pobrano ${zipName} (${formatBytesMB(zipBlob.size)})`;
+        }
+      }
+
+      function exportAuditJsonOnly(auditId) {
+        const audit = state.audits.find((a) => a.id === auditId);
+        if (!audit) return;
+        const payload = {
+          backupType: 'AsystentWizjiPWA_JSON_v1',
+          exportedAt: new Date().toISOString(),
+          audit
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const filename = `${safePrefix(audit.reportNumber)}_${makeSlug(audit.objectName, 'obiekt')}_${todayYmd()}.json`;
+        triggerDownloadBlob(blob, filename);
+      }
+
+      async function handleImportJsonFile(file) {
+        if (!file) return;
+        try {
+          const text = await file.text();
+          const parsed = JSON.parse(text);
+          let importedAudit = null;
+
+          if (parsed.audit && parsed.audit.objectName) {
+            importedAudit = parsed.audit;
+          } else if (parsed.auditMeta && Array.isArray(parsed.items)) {
+            // Rekonstrukcja z audit_data.json
+            const meta = parsed.auditMeta;
+            const responses = {};
+            const extraItems = [];
+            for (const it of parsed.items) {
+              if (!window.CHECKLIST_61.some((b) => b.code === it.code)) {
+                extraItems.push({
+                  code: it.code,
+                  zone_id: it.zone_id,
+                  zone_name: it.zone_name,
+                  slug: it.slug,
+                  title: it.title,
+                  critical_mode: Boolean(it.critical_mode),
+                  requirement: it.requirement,
+                  basis: 'Standardy 2021–2027 · WT 2026 · PN-EN 17210',
+                  tool: it.tool || 'dalmierz',
+                  measure_fields: [],
+                  default_cost_range: it.costEstimate || '',
+                  isClone: true
+                });
+              }
+              responses[it.code] = {
+                status: it.status || null,
+                measurements: it.measurements || {},
+                priority: it.priority || null,
+                costType: it.costType || 'inwestycja',
+                costEstimate: it.costEstimate || '',
+                note: it.note || ''
+              };
+            }
+            importedAudit = {
+              id: meta.id || ('audit_' + Date.now()),
+              reportNumber: safePrefix(meta.reportNumber || 'RA001'),
+              objectName: meta.objectName || 'Zaimportowany obiekt',
+              address: meta.address || '',
+              legalSegment: meta.legalSegment || 'B2B_POZ',
+              auditMode: meta.auditMode || 'full',
+              conditions: meta.conditions || {},
+              extraItems,
+              responses,
+              createdAt: meta.createdAt || new Date().toISOString(),
+              updatedAt: new Date().toISOString()
+            };
+          } else {
+            throw new Error('Nieobsługiwany format pliku JSON.');
+          }
+
+          if (state.audits.some((a) => a.id === importedAudit.id)) {
+            importedAudit.id = 'audit_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+          }
+
+          await idbPut('audits', importedAudit);
+          state.audits.unshift(importedAudit);
+          await selectAudit(importedAudit.id);
+          render();
+          alert(`Zaimportowano wizję: ${importedAudit.reportNumber} — ${importedAudit.objectName}`);
+        } catch (err) {
+          alert('Błąd importu JSON: ' + (err?.message || 'nieprawidłowy plik'));
+        }
+      }
+
+      // =========================================================================
+      // RENDERING WIDOKÓW
+      // =========================================================================
+      function render() {
+        revokeAllObjectUrls();
+        updateNavBadges();
+        const root = document.getElementById('appMain');
+        if (!root) return;
+
+        if (state.tab === 'audits') {
+          renderAuditsTab(root);
+        } else if (state.tab === 'walk') {
+          renderWalkTab(root);
+        } else if (state.tab === 'calc') {
+          renderCalcTab(root);
+        } else if (state.tab === 'gate') {
+          renderGateTab(root);
+        }
+      }
+
+      function renderAuditsTab(root) {
+        const cardsHtml = state.audits.map((a) => {
+          const prog = computeProgress(a);
+          const pct = prog.total ? Math.round((prog.answered / prog.total) * 100) : 0;
+          const st = state.auditStats[a.id] || { bytes: 0, photoCount: 0, audioCount: 0 };
+          const isActive = a.id === state.activeAuditId;
+          return `
+            <article class="audit-card ${isActive ? 'is-active' : ''}" data-audit-id="${escapeHtml(a.id)}">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+                <div>
+                  <span class="badge">${escapeHtml(a.reportNumber)}</span>
+                  <span class="badge">${a.legalSegment === 'B2G' ? 'B2G Publiczny' : 'POZ / B2B'}</span>
+                  <span class="badge">${a.auditMode === 'critical' ? '22 kryt.' : '61 pkt'}</span>
+                </div>
+                <span class="mono" style="font-size:12px;">${formatBytesMB(st.bytes)}</span>
+              </div>
+              <h3 style="margin:8px 0 2px;font-size:17px;">${escapeHtml(a.objectName)}</h3>
+              <div style="font-size:13px;color:var(--ink-muted);">${escapeHtml(a.address || 'Brak adresu')} · ${escapeHtml((a.conditions?.measuredAt || '').replace('T', ' '))}</div>
+              <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+              <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:10px;" class="mono">
+                <span>Postęp: ${prog.answered}/${prog.total} (${pct}%)</span>
+                <span>Zdjęcia: ${st.photoCount} · Audio: ${st.audioCount}</span>
+              </div>
+              <div class="grid-2">
+                <button type="button" class="btn btn-primary btn-open-audit" data-id="${escapeHtml(a.id)}">Otwórz obchód</button>
+                <button type="button" class="btn btn-edit-audit" data-id="${escapeHtml(a.id)}">Metryka</button>
+                <button type="button" class="btn btn-accent btn-zip-audit" data-id="${escapeHtml(a.id)}">Eksportuj ZIP</button>
+                <button type="button" class="btn btn-danger btn-del-audit" data-id="${escapeHtml(a.id)}">Usuń</button>
+              </div>
+              <button type="button" class="btn btn-block btn-clone-audit" data-id="${escapeHtml(a.id)}" style="margin-top:8px;">Klonuj szablon wizji</button>
+            </article>
+          `;
+        }).join('');
+
+        root.innerHTML = `
+          <section class="panel">
+            <div class="panel-header">
+              <h1 class="panel-title">Obiekty / Wizje terenowe</h1>
+              <span class="badge">${state.audits.length}</span>
+            </div>
+            <div class="grid-2">
+              <button type="button" class="btn btn-primary" id="btnNewAudit">+ Nowa wizja</button>
+              <button type="button" class="btn" id="btnImportJson">Importuj JSON</button>
+            </div>
+          </section>
+          ${state.audits.length ? cardsHtml : `
+            <div class="panel">
+              <p style="margin:0;">Brak zapisanych wizji. Kliknij <strong>+ Nowa wizja</strong>, aby rozpocząć obchód na obiekcie.</p>
+            </div>
+          `}
+        `;
+
+        document.getElementById('btnNewAudit').onclick = () => openAuditModal(null);
+        document.getElementById('btnImportJson').onclick = () => document.getElementById('jsonImportInput').click();
+
+        root.querySelectorAll('.btn-open-audit').forEach((btn) => {
+          btn.onclick = async () => {
+            await selectAudit(btn.dataset.id);
+            state.tab = 'walk';
+            render();
+          };
+        });
+        root.querySelectorAll('.btn-edit-audit').forEach((btn) => {
+          btn.onclick = () => {
+            const a = state.audits.find((x) => x.id === btn.dataset.id);
+            if (a) openAuditModal(a);
+          };
+        });
+        root.querySelectorAll('.btn-zip-audit').forEach((btn) => {
+          btn.onclick = () => exportAuditZip(btn.dataset.id);
+        });
+        root.querySelectorAll('.btn-del-audit').forEach((btn) => {
+          btn.onclick = () => {
+            const a = state.audits.find((x) => x.id === btn.dataset.id);
+            if (a) openDeleteConfirmModal(a);
+          };
+        });
+        root.querySelectorAll('.btn-clone-audit').forEach((btn) => {
+          btn.onclick = async () => {
+            const src = state.audits.find((x) => x.id === btn.dataset.id);
+            if (!src) return;
+            const copy = JSON.parse(JSON.stringify(src));
+            copy.id = 'audit_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+            copy.reportNumber = nextDefaultReportNumber();
+            copy.objectName = `${src.objectName} (kopia)`;
+            copy.createdAt = new Date().toISOString();
+            copy.updatedAt = new Date().toISOString();
+            state.audits.unshift(copy);
+            await saveAuditNow(copy);
+            await selectAudit(copy.id);
+            render();
+          };
+        });
+      }
+
+      function renderWalkTab(root) {
+        const audit = getActiveAudit();
+        if (!audit) {
+          root.innerHTML = `
+            <div class="panel">
+              <h2 class="panel-title">Brak wybranego obiektu</h2>
+              <p>Utwórz nową wizję lub wybierz istniejący obiekt na pierwszym ekranie.</p>
+              <button type="button" class="btn btn-primary btn-block" id="goAuditsBtn">Przejdź do Obiektów</button>
+            </div>
+          `;
+          document.getElementById('goAuditsBtn').onclick = () => { state.tab = 'audits'; render(); };
+          return;
+        }
+
+        const allItems = getEffectiveItems(audit);
+        const responses = audit.responses || {};
+
+        // Pasek stref
+        const zoneCounts = {};
+        for (const z of window.CHECKLIST_ZONES) {
+          const zItems = allItems.filter((it) => it.zone_id === z.id);
+          const zDone = zItems.filter((it) => Boolean(responses[it.code]?.status)).length;
+          zoneCounts[z.id] = { total: zItems.length, done: zDone };
+        }
+
+        const totalDone = allItems.filter((it) => Boolean(responses[it.code]?.status)).length;
+        const zonesHtml = `
+          <div class="zones-strip" role="tablist">
+            <button type="button" class="zone-chip ${state.zoneFilter === 'ALL' ? 'active' : ''}" data-zone="ALL">
+              <span>Wszystkie</span>
+              <span class="mono">${totalDone}/${allItems.length}</span>
+            </button>
+            ${window.CHECKLIST_ZONES.map((z) => {
+              const c = zoneCounts[z.id];
+              return `
+                <button type="button" class="zone-chip ${state.zoneFilter === z.id ? 'active' : ''}" data-zone="${z.id}">
+                  <span>${z.id}</span>
+                  <span class="mono">${c.done}/${c.total}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        `;
+
+        const controlsHtml = `
+          <div class="panel" style="padding:8px 10px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+              <div style="display:flex;gap:6px;">
+                <button type="button" class="btn btn-sm ${state.walkMode === 'card' ? 'btn-primary' : ''}" id="btnModeCard">Karta</button>
+                <button type="button" class="btn btn-sm ${state.walkMode === 'list' ? 'btn-primary' : ''}" id="btnModeList">Lista</button>
+              </div>
+              <select class="select" id="selStatusFilter" style="width:auto;min-width:140px;flex:1;">
+                <option value="all" ${state.statusFilter === 'all' ? 'selected' : ''}>Filtr: Wszystkie</option>
+                <option value="missing" ${state.statusFilter === 'missing' ? 'selected' : ''}>Filtr: Pominięte</option>
+                <option value="issues" ${state.statusFilter === 'issues' ? 'selected' : ''}>Filtr: Niezgodne / Częściowe</option>
+              </select>
+              <button type="button" class="btn btn-sm btn-accent" id="btnAddInZone">+ Dodaj pkt</button>
+            </div>
+          </div>
+        `;
+
+        const visibleItems = getVisibleWalkItems(audit);
+        let bodyHtml = '';
+
+        if (!visibleItems.length) {
+          bodyHtml = `
+            <div class="panel">
+              <p style="margin:0;">Brak punktów spełniających wybrane filtry strefy i statusu.</p>
+            </div>
+          `;
+        } else if (state.walkMode === 'list') {
+          bodyHtml = visibleItems.map((it) => {
+            const st = responses[it.code]?.status || 'brak';
+            const labelMap = {
+              zgodny: 'ZGODNY',
+              czesciowy: 'CZĘŚCIOWY',
+              niezgodny: 'NIEZGODNY',
+              brak_dostepu: 'BRAK DOST.',
+              nie_dotyczy: 'N/D',
+              brak: 'POMINIĘTY'
+            };
+            return `
+              <button type="button" class="list-row walk-list-pick" data-code="${escapeHtml(it.code)}">
+                <span style="min-width:0;flex:1;">
+                  <strong class="mono">[${escapeHtml(it.code)}]</strong>
+                  <span>${escapeHtml(it.title)}</span>
+                </span>
+                <span class="badge ${st === 'niezgodny' || st === 'brak' ? 'badge-warn' : ''}">${labelMap[st]}</span>
+              </button>
+            `;
+          }).join('');
+        } else {
+          let idx = visibleItems.findIndex((it) => it.code === state.activeItemId);
+          if (idx === -1) {
+            idx = 0;
+            state.activeItemId = visibleItems[0].code;
+          }
+          const item = visibleItems[idx];
+          const resp = responses[item.code] || {
+            status: null,
+            measurements: {},
+            priority: null,
+            costType: 'inwestycja',
+            costEstimate: '',
+            note: ''
+          };
+          const itemPhotos = state.photos.filter((p) => p.itemId === item.code);
+          const itemAudios = state.audios.filter((a) => a.itemId === item.code);
+          const showIssueFields = resp.status === 'niezgodny' || resp.status === 'czesciowy';
+          const isNoAccess = resp.status === 'brak_dostepu';
+          const isRecordingThis = state.recorder && state.recorder.state === 'recording' && state.recorderItemId === item.code;
+
+          const measureHtml = (item.measure_fields || []).map((f) => {
+            const val = resp.measurements?.[f.key] ?? '';
+            const evalRes = evaluateFieldDelta(f, val);
+            return `
+              <div class="measure-box" data-field-key="${escapeHtml(f.key)}">
+                <label class="field-label" for="m_${escapeHtml(f.key)}">${escapeHtml(f.label)}
+                  ${typeof f.norm_min === 'number' ? ` · min. ${f.norm_min} ${escapeHtml(f.unit)}` : ''}
+                  ${typeof f.norm_max === 'number' ? ` · max. ${f.norm_max} ${escapeHtml(f.unit)}` : ''}
+                </label>
+                <div class="measure-input-row">
+                  <input class="input mono-input measure-input" inputmode="decimal"
+                    id="m_${escapeHtml(f.key)}" data-key="${escapeHtml(f.key)}"
+                    placeholder="0" value="${escapeHtml(val)}">
+                  <span class="unit-tag">${escapeHtml(f.unit)}</span>
+                  ${f.is_slope ? `<button type="button" class="btn btn-accent btn-slope-conv" data-key="${escapeHtml(f.key)}">° → %</button>` : ''}
+                </div>
+                ${evalRes ? `<div class="delta-msg ${evalRes.ok ? 'is-ok' : ''}">${escapeHtml(evalRes.text)}${!evalRes.ok ? ` · Sugerowany priorytet: ${evalRes.suggestedPriority}` : ''}</div>` : '<div class="delta-msg hidden"></div>'}
+              </div>
+            `;
+          }).join('');
+
+          const photosHtml = itemPhotos.map((p) => {
+            const url = p.blob ? createManagedObjectUrl(p.blob) : '';
+            const curShot = SHOT_TYPES.find((s) => s.id === p.shotType) || SHOT_TYPES[0];
+            return `
+              <div class="photo-card">
+                <img src="${url}" alt="${escapeHtml(p.filename)}" class="photo-thumb" data-photo-id="${escapeHtml(p.id)}">
+                <div class="photo-meta">${escapeHtml(p.filename)} (${p.width || '?'}×${p.height || '?'})</div>
+                <button type="button" class="btn btn-sm btn-block btn-shot-cycle" data-photo-id="${escapeHtml(p.id)}">${escapeHtml(curShot.label)}</button>
+                <input class="input photo-caption-input" style="margin-top:6px;min-height:48px;" placeholder="Podpis zdjęcia (opcjonalnie)" data-photo-id="${escapeHtml(p.id)}" value="${escapeHtml(p.caption || '')}">
+                <button type="button" class="btn btn-sm btn-danger btn-block btn-del-photo" data-photo-id="${escapeHtml(p.id)}" style="margin-top:6px;">Usuń zdjęcie</button>
+              </div>
+            `;
+          }).join('');
+
+          const audiosHtml = itemAudios.map((a) => {
+            const url = a.blob ? createManagedObjectUrl(a.blob) : '';
+            return `
+              <div class="audio-item">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                  <span class="mono" style="font-size:12px;">${escapeHtml(a.filename)} (${formatMMSS(a.durationSec || 0)})</span>
+                  <button type="button" class="btn btn-sm btn-danger btn-del-audio" data-audio-id="${escapeHtml(a.id)}">Usuń</button>
+                </div>
+                <audio controls src="${url}"></audio>
+              </div>
+            `;
+          }).join('');
+
+          bodyHtml = `
+            <article class="panel" id="activePointCard" data-item-code="${escapeHtml(item.code)}">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px;">
+                <div>
+                  <span class="badge">${escapeHtml(item.zone_id)} · PKT ${escapeHtml(item.code)}</span>
+                  ${item.critical_mode ? '<span class="badge badge-warn">KRYTYCZNY</span>' : ''}
+                  ${item.isClone ? '<span class="badge">DODANY/KLON</span>' : ''}
+                </div>
+                <span class="badge">Przyrząd: ${escapeHtml(item.tool)}</span>
+              </div>
+
+              <h2 style="margin:6px 0;font-size:18px;line-height:1.3;">${escapeHtml(item.title)}</h2>
+              <div class="rule-note">
+                <strong>Wymaganie docelowe:</strong> ${escapeHtml(item.requirement)}<br>
+                <span style="font-size:12px;color:var(--ink-muted);">Podstawa: ${escapeHtml(legalBasisForSegment(item, audit.legalSegment))}</span>
+              </div>
+
+              <div class="status-grid" role="group" aria-label="Status punktu">
+                <button type="button" class="status-btn ${resp.status === 'zgodny' ? 'active' : ''}" data-status="zgodny">Zgodny</button>
+                <button type="button" class="status-btn ${resp.status === 'czesciowy' ? 'active' : ''}" data-status="czesciowy">Częściowy</button>
+                <button type="button" class="status-btn ${resp.status === 'niezgodny' ? 'active' : ''}" data-status="niezgodny">Niezgodny</button>
+                <button type="button" class="status-btn ${resp.status === 'brak_dostepu' ? 'active' : ''}" data-status="brak_dostepu">Brak dostępu</button>
+                <button type="button" class="status-btn span-2 ${resp.status === 'nie_dotyczy' ? 'active' : ''}" data-status="nie_dotyczy">Nie dotyczy</button>
+              </div>
+
+              <div style="margin-top:10px;">
+                <span class="field-label">Pomiary z dalmierza / inklinometru</span>
+                ${measureHtml}
+              </div>
+
+              ${showIssueFields ? `
+                <div class="panel" style="background:var(--paper);margin-top:10px;">
+                  <span class="field-label">Priorytet i szacunek kosztów</span>
+                  <div class="grid-3" style="margin-bottom:8px;">
+                    ${['P1', 'P2', 'P3'].map((p) => `
+                      <button type="button" class="prio-btn ${(resp.priority || 'P2') === p ? 'active' : ''}" data-prio="${p}">${p} ${p === 'P1' ? '· Kryt.' : p === 'P2' ? '· Ważny' : '· Zalec.'}</button>
+                    `).join('')}
+                  </div>
+                  <div class="grid-2" style="margin-bottom:8px;">
+                    <button type="button" class="btn btn-sm ${resp.costType === 'bezkosztowe' ? 'btn-primary' : ''}" data-cost-type="bezkosztowe">Bezkosztowe / Org.</button>
+                    <button type="button" class="btn btn-sm ${(resp.costType || 'inwestycja') === 'inwestycja' ? 'btn-primary' : ''}" data-cost-type="inwestycja">Inwestycja</button>
+                  </div>
+                  <label class="field-label" for="fCostEstimate">Szacowany koszt (netto)</label>
+                  <input class="input" id="fCostEstimate" placeholder="np. 1 500 zł netto" value="${escapeHtml(resp.costEstimate ?? item.default_cost_range ?? '')}">
+                </div>
+              ` : ''}
+
+              ${isNoAccess ? `
+                <div class="delta-msg" style="margin-bottom:8px;">
+                  Klauzula ochronna: wybierz lub wpisz przyczynę braku dostępu w polu notatki poniżej.
+                  <div class="chip-row">
+                    ${NO_ACCESS_REASONS.map((r) => `<button type="button" class="chip-btn btn-reason-chip" data-reason="${escapeHtml(r)}">${escapeHtml(r)}</button>`).join('')}
+                  </div>
+                </div>
+              ` : ''}
+
+              <div class="field-group" style="margin-top:10px;">
+                <label class="field-label" for="fItemNote">${isNoAccess ? 'Przyczyna braku dostępu (wymagane)' : 'Notatka terenowa (wspiera dyktowanie Gboard)'}</label>
+                <textarea class="textarea" id="fItemNote" placeholder="${isNoAccess ? 'Wpisz powód braku dostępu...' : 'Uwagi z wizji lokalnej, opis bariery, lokalizacja...'}">${escapeHtml(resp.note || '')}</textarea>
+              </div>
+
+              <div style="margin-top:10px;">
+                <span class="field-label">Dokumentacja zdjęciowa (${itemPhotos.length})</span>
+                <div class="grid-2">
+                  <label class="btn btn-primary" for="inputCamera">Zrób zdjęcie (Aparat)</label>
+                  <label class="btn" for="inputGallery">Dodaj z galerii</label>
+                </div>
+                <input type="file" id="inputCamera" accept="image/*" capture="environment" class="hidden">
+                <input type="file" id="inputGallery" accept="image/*" multiple class="hidden">
+                ${itemPhotos.length ? `<div class="photo-grid">${photosHtml}</div>` : ''}
+              </div>
+
+              <div style="margin-top:12px;">
+                <span class="field-label">Notatka głosowa (${itemAudios.length})</span>
+                <button type="button" class="btn btn-block rec-btn ${isRecordingThis ? 'is-recording' : ''}" id="btnRecordAudio">
+                  ${isRecordingThis ? '<span class="rec-dot"></span> <span id="recTimerLabel">Nagrywanie ' + formatMMSS(state.recorderSeconds) + ' — Stop</span>' : 'Nagraj notatkę głosową'}
+                </button>
+                <div id="audioErrorBox" class="delta-msg hidden"></div>
+                ${audiosHtml}
+              </div>
+
+              <div style="margin-top:12px;">
+                <button type="button" class="btn btn-block" id="btnCloneCurrent">+ Sklonuj ten punkt (np. 2. wejście / 2. WC)</button>
+              </div>
+
+              <div class="card-nav-footer">
+                <button type="button" class="btn" id="btnPrevItem" ${idx === 0 ? 'disabled' : ''}>← Poprzedni</button>
+                <span class="mono" style="font-size:13px;font-weight:700;">Pkt ${idx + 1} / ${visibleItems.length}</span>
+                <button type="button" class="btn btn-primary" id="btnNextItem" ${idx >= visibleItems.length - 1 ? 'disabled' : ''}>Następny →</button>
+              </div>
+            </article>
+          `;
+        }
+
+        root.innerHTML = zonesHtml + controlsHtml + bodyHtml;
+
+        // Zdarzenia paska stref i filtrów
+        root.querySelectorAll('.zone-chip').forEach((btn) => {
+          btn.onclick = () => {
+            state.zoneFilter = btn.dataset.zone;
+            const vis = getVisibleWalkItems(audit);
+            if (vis.length && !vis.some((it) => it.code === state.activeItemId)) {
+              state.activeItemId = vis[0].code;
+            }
+            render();
+          };
+        });
+
+        document.getElementById('btnModeCard').onclick = () => { state.walkMode = 'card'; render(); };
+        document.getElementById('btnModeList').onclick = () => { state.walkMode = 'list'; render(); };
+        document.getElementById('selStatusFilter').onchange = (ev) => {
+          state.statusFilter = ev.target.value;
+          const vis = getVisibleWalkItems(audit);
+          if (vis.length && !vis.some((it) => it.code === state.activeItemId)) {
+            state.activeItemId = vis[0].code;
+          }
+          render();
+        };
+        document.getElementById('btnAddInZone').onclick = () => openCloneOrAddModal(null);
+
+        if (state.walkMode === 'list') {
+          root.querySelectorAll('.walk-list-pick').forEach((btn) => {
+            btn.onclick = () => {
+              state.activeItemId = btn.dataset.code;
+              state.walkMode = 'card';
+              render();
+            };
+          });
+          return;
+        }
+
+        if (!visibleItems.length) return;
+        const idx = visibleItems.findIndex((it) => it.code === state.activeItemId);
+        const item = visibleItems[idx];
+
+        function ensureResponse() {
+          if (!audit.responses) audit.responses = {};
+          if (!audit.responses[item.code]) {
+            audit.responses[item.code] = {
+              status: null,
+              measurements: {},
+              priority: null,
+              costType: 'inwestycja',
+              costEstimate: '',
+              note: ''
+            };
+          }
+          return audit.responses[item.code];
+        }
+
+        // Status buttons
+        root.querySelectorAll('.status-btn').forEach((btn) => {
+          btn.onclick = async () => {
+            const resp = ensureResponse();
+            resp.status = btn.dataset.status;
+            if ((resp.status === 'niezgodny' || resp.status === 'czesciowy') && !resp.costEstimate) {
+              resp.costEstimate = item.default_cost_range || '';
+            }
+            if ((resp.status === 'niezgodny' || resp.status === 'czesciowy') && !resp.priority) {
+              resp.priority = resp.status === 'niezgodny' ? 'P1' : 'P2';
+            }
+            render();
+            await saveAuditNow(audit);
+          };
+        });
+
+        // Pola pomiarowe
+        root.querySelectorAll('.measure-input').forEach((inp) => {
+          inp.addEventListener('input', () => {
+            const resp = ensureResponse();
+            const key = inp.dataset.key;
+            resp.measurements[key] = inp.value;
+            const fieldDef = (item.measure_fields || []).find((f) => f.key === key);
+            const box = inp.closest('.measure-box');
+            const deltaEl = box?.querySelector('.delta-msg');
+            if (fieldDef && deltaEl) {
+              const ev = evaluateFieldDelta(fieldDef, inp.value);
+              if (ev) {
+                deltaEl.classList.remove('hidden');
+                deltaEl.classList.toggle('is-ok', ev.ok);
+                deltaEl.textContent = ev.text + (!ev.ok ? ` · Sugerowany priorytet: ${ev.suggestedPriority}` : '');
+              } else {
+                deltaEl.classList.add('hidden');
+                deltaEl.textContent = '';
+              }
+            }
+            scheduleAuditSave(audit);
+          });
+        });
+
+        // Konwerter ° -> % przy polu spadku
+        root.querySelectorAll('.btn-slope-conv').forEach((btn) => {
+          btn.onclick = () => {
+            const targetKey = btn.dataset.key;
+            const modal = document.getElementById('modalRoot');
+            modal.innerHTML = `
+              <div class="modal-box">
+                <div class="panel-header">
+                  <h2 class="panel-title">Przelicznik inklinometru ° → %</h2>
+                  <button type="button" class="btn btn-sm" id="slopeClose">Zamknij</button>
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="slopeDegInp">Kąt z inklinometru (°)</label>
+                  <input class="input mono-input" inputmode="decimal" id="slopeDegInp" value="4.6">
+                </div>
+                <div class="rule-note mono" id="slopePreview">4.6° = 8.05%</div>
+                <div class="chip-row">
+                  ${[['2.9', '5%'], ['3.4', '6%'], ['4.6', '8%'], ['5.7', '10%']].map(([d, p]) =>
+                    `<button type="button" class="chip-btn slope-preset" data-deg="${d}">${d}° (${p})</button>`
+                  ).join('')}
+                </div>
+                <button type="button" class="btn btn-primary btn-block" id="slopeApplyBtn" style="margin-top:8px;">Wstaw wynik (%) do pomiaru</button>
+              </div>
+            `;
+            modal.classList.remove('hidden');
+
+            const degInp = document.getElementById('slopeDegInp');
+            const preview = document.getElementById('slopePreview');
+            function calcVal() {
+              const deg = parseNum(degInp.value);
+              if (deg === null) {
+                preview.textContent = 'Wpisz wartość w stopniach';
+                return null;
+              }
+              const pct = degToPct(deg);
+              const formatted = formatNum(pct, 1);
+              preview.textContent = `${formatNum(deg, 2)}° = ${formatted}% (tan(${formatNum(deg, 2)}°) × 100)`;
+              return formatted;
+            }
+            calcVal();
+            degInp.oninput = calcVal;
+            modal.querySelectorAll('.slope-preset').forEach((pBtn) => {
+              pBtn.onclick = () => { degInp.value = pBtn.dataset.deg; calcVal(); };
+            });
+            document.getElementById('slopeClose').onclick = () => modal.classList.add('hidden');
+            document.getElementById('slopeApplyBtn').onclick = async () => {
+              const res = calcVal();
+              if (res !== null) {
+                const resp = ensureResponse();
+                resp.measurements[targetKey] = res;
+              }
+              modal.classList.add('hidden');
+              render();
+              if (res !== null) {
+                await saveAuditNow(audit);
+              }
+            };
+          };
+        });
+
+        // Priorytet i koszt
+        root.querySelectorAll('.prio-btn').forEach((btn) => {
+          btn.onclick = async () => {
+            const resp = ensureResponse();
+            resp.priority = btn.dataset.prio;
+            render();
+            await saveAuditNow(audit);
+          };
+        });
+        root.querySelectorAll('[data-cost-type]').forEach((btn) => {
+          btn.onclick = async () => {
+            const resp = ensureResponse();
+            resp.costType = btn.dataset.costType;
+            if (resp.costType === 'bezkosztowe') resp.costEstimate = '0 zł (organizacja)';
+            render();
+            await saveAuditNow(audit);
+          };
+        });
+        const costInp = document.getElementById('fCostEstimate');
+        if (costInp) {
+          costInp.oninput = () => {
+            const resp = ensureResponse();
+            resp.costEstimate = costInp.value;
+            scheduleAuditSave(audit);
+          };
+        }
+
+        // Notatka i chipy przyczyn
+        const noteEl = document.getElementById('fItemNote');
+        if (noteEl) {
+          noteEl.oninput = () => {
+            const resp = ensureResponse();
+            resp.note = noteEl.value;
+            scheduleAuditSave(audit);
+          };
+        }
+        root.querySelectorAll('.btn-reason-chip').forEach((btn) => {
+          btn.onclick = async () => {
+            const resp = ensureResponse();
+            resp.note = btn.dataset.reason;
+            render();
+            await saveAuditNow(audit);
+          };
+        });
+
+        // Aparat i galeria
+        const inpCam = document.getElementById('inputCamera');
+        const inpGal = document.getElementById('inputGallery');
+        if (inpCam) inpCam.onchange = () => handlePhotoFiles(inpCam.files, item);
+        if (inpGal) inpGal.onchange = () => handlePhotoFiles(inpGal.files, item);
+
+        root.querySelectorAll('.btn-shot-cycle').forEach((btn) => {
+          btn.onclick = async () => {
+            const ph = state.photos.find((x) => x.id === btn.dataset.photoId);
+            if (!ph) return;
+            const curIdx = SHOT_TYPES.findIndex((s) => s.id === ph.shotType);
+            ph.shotType = SHOT_TYPES[(curIdx + 1) % SHOT_TYPES.length].id;
+            render();
+            await idbPut('photos', ph);
+            await saveAuditNow(audit);
+          };
+        });
+
+        root.querySelectorAll('.photo-caption-input').forEach((inp) => {
+          inp.oninput = () => {
+            const ph = state.photos.find((x) => x.id === inp.dataset.photoId);
+            if (!ph) return;
+            ph.caption = inp.value;
+            idbPut('photos', ph).then(() => scheduleAuditSave(audit));
+          };
+        });
+
+        root.querySelectorAll('.btn-del-photo').forEach((btn) => {
+          btn.onclick = async () => {
+            const pid = btn.dataset.photoId;
+            await idbDelete('photos', pid);
+            state.photos = state.photos.filter((p) => p.id !== pid);
+            await saveAuditNow(audit);
+            render();
+          };
+        });
+
+        root.querySelectorAll('.photo-thumb').forEach((img) => {
+          img.onclick = () => {
+            const modal = document.getElementById('modalRoot');
+            modal.innerHTML = `
+              <div class="modal-box">
+                <div class="panel-header">
+                  <h2 class="panel-title">Podgląd zdjęcia</h2>
+                  <button type="button" class="btn btn-sm" id="lbClose">Zamknij</button>
+                </div>
+                <img src="${img.src}" alt="${escapeHtml(img.alt)}" style="width:100%;height:auto;display:block;border:1px solid var(--rule-strong);">
+                <p class="mono" style="font-size:12px;margin-bottom:0;">${escapeHtml(img.alt)}</p>
+              </div>
+            `;
+            modal.classList.remove('hidden');
+            document.getElementById('lbClose').onclick = () => modal.classList.add('hidden');
+          };
+        });
+
+        // Audio
+        const recBtn = document.getElementById('btnRecordAudio');
+        if (recBtn) recBtn.onclick = () => startOrStopRecording(item);
+        root.querySelectorAll('.btn-del-audio').forEach((btn) => {
+          btn.onclick = async () => {
+            const aid = btn.dataset.audioId;
+            await idbDelete('audio', aid);
+            state.audios = state.audios.filter((a) => a.id !== aid);
+            await saveAuditNow(audit);
+            render();
+          };
+        });
+
+        // Klonowanie i nawigacja
+        document.getElementById('btnCloneCurrent').onclick = () => openCloneOrAddModal(item);
+        document.getElementById('btnPrevItem').onclick = () => {
+          if (idx > 0) {
+            state.activeItemId = visibleItems[idx - 1].code;
+            render();
+            window.scrollTo({ top: 0 });
+          }
+        };
+        document.getElementById('btnNextItem').onclick = () => {
+          if (idx < visibleItems.length - 1) {
+            state.activeItemId = visibleItems[idx + 1].code;
+            render();
+            window.scrollTo({ top: 0 });
+          }
+        };
+      }
+
+      function renderCalcTab(root) {
+        function computeRampHtml(hCmStr) {
+          const hCm = parseNum(hCmStr);
+          if (hCm === null || hCm <= 0) {
+            return '<p style="margin:6px 0;">Wpisz wysokość różnicy poziomów H [cm].</p>';
+          }
+          const rows = [5, 6, 8].map((pct) => {
+            const runCm = hCm / (pct / 100);
+            const runM = runCm / 100;
+            const landings = Math.max(0, Math.ceil(runM / 9) - 1);
+            const totalM = runM + landings * 1.5;
+            return `
+              <div class="rule-note mono" style="margin:6px 0;">
+                <strong>${pct}% (${formatNum(pctToDeg(pct), 2)}°):</strong>
+                Bieg: ${formatNum(runM, 2)} m · Spoczniki pośrednie (150 cm co max 9 m): ${landings} szt. ·
+                <strong>Łącznie: ${formatNum(totalM, 2)} m</strong>
+                ${pct === 8 ? ' (wyłącznie krótkie odcinki ≤ 1,5 m / H ≤ 15 cm)' : ''}
+              </div>
+            `;
+          }).join('');
+          return rows;
+        }
+
+        root.innerHTML = `
+          <section class="panel">
+            <div class="panel-header">
+              <h1 class="panel-title">Konwerter inklinometru ° ↔ %</h1>
+            </div>
+            <div class="grid-2">
+              <div class="field-group">
+                <label class="field-label" for="calcDegInput">Stopnie (°)</label>
+                <input class="input mono-input" inputmode="decimal" id="calcDegInput" value="${escapeHtml(state.calcDeg)}">
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="calcPctInput">Spadek (%)</label>
+                <input class="input mono-input" inputmode="decimal" id="calcPctInput" value="${escapeHtml(state.calcPct)}">
+              </div>
+            </div>
+            <div class="chip-row">
+              ${[['2.9', '5'], ['3.4', '6'], ['4.6', '8'], ['5.7', '10']].map(([d, p]) =>
+                `<button type="button" class="chip-btn calc-preset" data-deg="${d}" data-pct="${p}">${d}° = ${p}%</button>`
+              ).join('')}
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-header">
+              <h2 class="panel-title">Kalkulator długości pochylni</h2>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="calcRampHeight">Zmierzona wysokość schodów H [cm]</label>
+              <input class="input mono-input" inputmode="decimal" id="calcRampHeight" value="${escapeHtml(state.calcHeightCm)}">
+            </div>
+            <div id="rampCalcResults">${computeRampHtml(state.calcHeightCm)}</div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-header">
+              <h2 class="panel-title">Ściągawka „12 świętych liczb”</h2>
+            </div>
+            ${SACRED_NUMBERS.map((s) => `
+              <div style="border-bottom:1px solid var(--rule);padding:8px 0;display:flex;justify-content:space-between;gap:8px;align-items:baseline;">
+                <div style="min-width:0;flex:1;">
+                  <div style="font-weight:700;font-size:14px;">${escapeHtml(s.item)}</div>
+                  <div style="font-size:12px;color:var(--ink-muted);">${escapeHtml(s.note)}</div>
+                </div>
+                <div class="mono" style="font-weight:800;font-size:14px;white-space:nowrap;">${escapeHtml(s.norm)}</div>
+              </div>
+            `).join('')}
+          </section>
+        `;
+
+        const degEl = document.getElementById('calcDegInput');
+        const pctEl = document.getElementById('calcPctInput');
+        const hEl = document.getElementById('calcRampHeight');
+        const rampOut = document.getElementById('rampCalcResults');
+
+        degEl.oninput = () => {
+          state.calcDeg = degEl.value;
+          const d = parseNum(degEl.value);
+          if (d !== null) {
+            const p = formatNum(degToPct(d), 1);
+            state.calcPct = p;
+            pctEl.value = p;
+          }
+        };
+
+        pctEl.oninput = () => {
+          state.calcPct = pctEl.value;
+          const p = parseNum(pctEl.value);
+          if (p !== null) {
+            const d = formatNum(pctToDeg(p), 2);
+            state.calcDeg = d;
+            degEl.value = d;
+          }
+        };
+
+        root.querySelectorAll('.calc-preset').forEach((btn) => {
+          btn.onclick = () => {
+            state.calcDeg = btn.dataset.deg;
+            state.calcPct = btn.dataset.pct;
+            degEl.value = state.calcDeg;
+            pctEl.value = state.calcPct;
+          };
+        });
+
+        hEl.oninput = () => {
+          state.calcHeightCm = hEl.value;
+          rampOut.innerHTML = computeRampHtml(hEl.value);
+        };
+      }
+
+      function renderGateTab(root) {
+        const audit = getActiveAudit();
+        if (!audit) {
+          root.innerHTML = `
+            <div class="panel">
+              <h2 class="panel-title">Brak wybranego obiektu</h2>
+              <p>Wybierz obiekt przed sprawdzeniem Bramki Wyjścia.</p>
+              <button type="button" class="btn btn-primary btn-block" id="gateGoAudits">Przejdź do Obiektów</button>
+            </div>
+          `;
+          document.getElementById('gateGoAudits').onclick = () => { state.tab = 'audits'; render(); };
+          return;
+        }
+
+        const items = getEffectiveItems(audit);
+        const responses = audit.responses || {};
+        const counts = { zgodny: 0, czesciowy: 0, niezgodny: 0, brak_dostepu: 0, nie_dotyczy: 0, p1: 0, p2: 0, p3: 0 };
+        const missingItems = [];
+        const evidenceGaps = [];
+
+        for (const it of items) {
+          const resp = responses[it.code] || {};
+          if (!resp.status) {
+            missingItems.push(it);
+            continue;
+          }
+          counts[resp.status] = (counts[resp.status] || 0) + 1;
+          if (resp.status === 'niezgodny' || resp.status === 'czesciowy') {
+            const pr = (resp.priority || 'P2').toLowerCase();
+            if (counts[pr] !== undefined) counts[pr]++;
+            const hasPhoto = state.photos.some((p) => p.itemId === it.code);
+            if (!hasPhoto) {
+              evidenceGaps.push({ item: it, reason: `Status ${resp.status.toUpperCase()} bez żadnego zdjęcia` });
+            }
+          } else if (resp.status === 'brak_dostepu') {
+            if (!String(resp.note || '').trim()) {
+              evidenceGaps.push({ item: it, reason: 'BRAK DOSTĘPU bez wpisanej przyczyny (klauzula ochronna)' });
+            }
+          }
+        }
+
+        const st = state.auditStats[audit.id] || { bytes: 0, photoCount: state.photos.length, audioCount: state.audios.length };
+
+        root.innerHTML = `
+          <section class="panel">
+            <div class="panel-header">
+              <h1 class="panel-title">Bramka Wyjścia — ${escapeHtml(audit.reportNumber)}</h1>
+              <span class="mono">${formatBytesMB(st.bytes)}</span>
+            </div>
+            <div class="kpi-grid">
+              <div class="kpi-box"><div class="kpi-val">${counts.zgodny}</div><div class="kpi-lbl">Zgodnych</div></div>
+              <div class="kpi-box"><div class="kpi-val">${counts.czesciowy}</div><div class="kpi-lbl">Częściowych</div></div>
+              <div class="kpi-box"><div class="kpi-val">${counts.niezgodny}</div><div class="kpi-lbl">Niezgodnych (P1:${counts.p1} P2:${counts.p2} P3:${counts.p3})</div></div>
+              <div class="kpi-box"><div class="kpi-val">${counts.brak_dostepu} / ${counts.nie_dotyczy}</div><div class="kpi-lbl">Brak dost. / Nie dotyczy</div></div>
+              <div class="kpi-box"><div class="kpi-val">${state.photos.length}</div><div class="kpi-lbl">Zdjęć w paczce</div></div>
+              <div class="kpi-box"><div class="kpi-val">${state.audios.length}</div><div class="kpi-lbl">Nagrań głosowych</div></div>
+            </div>
+
+            <button type="button" class="btn btn-accent btn-block" id="btnExportZipMain">EKSPORTUJ PACZKĘ .ZIP (GOTOWE DO RAPORTU)</button>
+            <div id="zipExportProgress" class="rule-note mono hidden"></div>
+
+            <div class="grid-2" style="margin-top:8px;">
+              <button type="button" class="btn" id="btnExportJsonOnly">Eksportuj sam JSON</button>
+              <button type="button" class="btn" id="btnImportJsonGate">Importuj JSON</button>
+            </div>
+          </section>
+
+          <section class="panel gate-list-red">
+            <div class="panel-header">
+              <h2 class="panel-title">Lista 1: Pominięte punkty (${missingItems.length})</h2>
+            </div>
+            ${missingItems.length ? missingItems.map((it) => `
+              <button type="button" class="list-row gate-jump" data-code="${escapeHtml(it.code)}">
+                <span><strong class="mono">[${escapeHtml(it.code)}]</strong> ${escapeHtml(it.title)}</span>
+                <span class="badge badge-warn">Uzupełnij →</span>
+              </button>
+            `).join('') : '<p style="margin:0;">Wszystkie punkty mają nadany status.</p>'}
+          </section>
+
+          <section class="panel gate-list-amber">
+            <div class="panel-header">
+              <h2 class="panel-title">Lista 2: Braki dowodowe (${evidenceGaps.length})</h2>
+            </div>
+            ${evidenceGaps.length ? evidenceGaps.map((g) => `
+              <button type="button" class="list-row gate-jump" data-code="${escapeHtml(g.item.code)}">
+                <span>
+                  <strong class="mono">[${escapeHtml(g.item.code)}]</strong> ${escapeHtml(g.item.title)}<br>
+                  <small>${escapeHtml(g.reason)}</small>
+                </span>
+                <span class="badge badge-warn">Popraw →</span>
+              </button>
+            `).join('') : '<p style="margin:0;">Brak braków dowodowych — komplet zdjęć i przyczyn.</p>'}
+          </section>
+        `;
+
+        document.getElementById('btnExportZipMain').onclick = () => exportAuditZip(audit.id);
+        document.getElementById('btnExportJsonOnly').onclick = () => exportAuditJsonOnly(audit.id);
+        document.getElementById('btnImportJsonGate').onclick = () => document.getElementById('jsonImportInput').click();
+
+        root.querySelectorAll('.gate-jump').forEach((btn) => {
+          btn.onclick = () => {
+            state.zoneFilter = 'ALL';
+            state.statusFilter = 'all';
+            state.walkMode = 'card';
+            state.activeItemId = btn.dataset.code;
+            state.tab = 'walk';
+            render();
+          };
+        });
+      }
+
+      // =========================================================================
+      // INICJALIZACJA APLIKACJI I SERVICE WORKER
+      // =========================================================================
+      async function bootstrap() {
+        try {
+          const savedTheme = localStorage.getItem(STORAGE_KEYS.THEME);
+          if (savedTheme === 'dark' || savedTheme === 'light') applyTheme(savedTheme);
+        } catch (_) {}
+
+        document.getElementById('btnThemeToggle').onclick = () => {
+          const cur = document.documentElement.getAttribute('data-theme');
+          applyTheme(cur === 'dark' ? 'light' : 'dark');
+        };
+        document.getElementById('btnWakeLock').onclick = toggleWakeLock;
+
+        document.querySelectorAll('.nav-btn').forEach((btn) => {
+          btn.onclick = () => {
+            state.tab = btn.dataset.tab;
+            render();
+            window.scrollTo({ top: 0 });
+          };
+        });
+
+        document.getElementById('jsonImportInput').onchange = async (ev) => {
+          const file = ev.target.files?.[0];
+          if (file) await handleImportJsonFile(file);
+          ev.target.value = '';
+        };
+
+        if (navigator.storage && typeof navigator.storage.persist === 'function') {
+          navigator.storage.persist().catch(() => {});
+        }
+
+        await openDB();
+        state.audits = await idbGetAll('audits');
+        state.audits.sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''));
+
+        for (const a of state.audits) {
+          await refreshAuditStorageStats(a.id);
+        }
+
+        let rememberedId = null;
+        try { rememberedId = localStorage.getItem(STORAGE_KEYS.ACTIVE_AUDIT); } catch (_) {}
+        if (rememberedId && state.audits.some((a) => a.id === rememberedId)) {
+          await selectAudit(rememberedId);
+        } else if (state.audits.length) {
+          await selectAudit(state.audits[0].id);
+        }
+
+        render();
+
+        // Rejestracja Service Workera (pomijana dla file:// i wersji jednoplikowej)
+        if (!window.__STANDALONE_FILE__ && 'serviceWorker' in navigator && location.protocol !== 'file:') {
+          navigator.serviceWorker.register('./sw.js').catch((err) => {
+            console.warn('SW registration warning:', err);
+          });
+        }
+      }
+
+      bootstrap().catch((err) => {
+        console.error(err);
+        document.getElementById('appMain').innerHTML = `
+          <div class="panel">
+            <h2>Błąd uruchomienia IndexedDB</h2>
+            <p>${escapeHtml(err?.message || String(err))}</p>
+          </div>
+        `;
+      });
+    })();
+  </script>
+</body>
+</html>

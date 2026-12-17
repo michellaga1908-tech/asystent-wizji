@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#0F261F"/>
+  <rect x="28" y="28" width="456" height="456" fill="none" stroke="#F4BE3E" stroke-width="10"/>
+  <rect x="44" y="44" width="424" height="424" fill="none" stroke="#33443E" stroke-width="2"/>
+  <!-- Kątownik architektoniczny / ramka pomiarowa -->
+  <path d="M96 416 V96 H416 V152 H152 V416 Z" fill="#F2EFE9"/>
+  <!-- Podziałka pomiarowa na kątowniku -->
+  <g stroke="#0F261F" stroke-width="4">
+    <line x1="176" y1="96" x2="176" y2="122"/>
+    <line x1="208" y1="96" x2="208" y2="114"/>
+    <line x1="240" y1="96" x2="240" y2="126"/>
+    <line x1="272" y1="96" x2="272" y2="114"/>
+    <line x1="304" y1="96" x2="304" y2="122"/>
+    <line x1="336" y1="96" x2="336" y2="114"/>
+    <line x1="368" y1="96" x2="368" y2="126"/>
+    <line x1="96" y1="176" x2="122" y2="176"/>
+    <line x1="96" y1="208" x2="114" y2="208"/>
+    <line x1="96" y1="240" x2="126" y2="240"/>
+    <line x1="96" y1="272" x2="114" y2="272"/>
+    <line x1="96" y1="304" x2="122" y2="304"/>
+    <line x1="96" y1="336" x2="114" y2="336"/>
+    <line x1="96" y1="368" x2="126" y2="368"/>
+  </g>
+  <!-- Celownik dalmierza i linie wymiarowe -->
+  <circle cx="304" cy="304" r="76" fill="none" stroke="#F4BE3E" stroke-width="10"/>
+  <circle cx="304" cy="304" r="14" fill="#B8431B"/>
+  <line x1="304" y1="204" x2="304" y2="252" stroke="#F4BE3E" stroke-width="8"/>
+  <line x1="304" y1="356" x2="304" y2="404" stroke="#F4BE3E" stroke-width="8"/>
+  <line x1="204" y1="304" x2="252" y2="304" stroke="#F4BE3E" stroke-width="8"/>
+  <line x1="356" y1="304" x2="404" y2="304" stroke="#F4BE3E" stroke-width="8"/>
+</svg>
